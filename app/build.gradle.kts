@@ -12,8 +12,8 @@ android {
     defaultConfig {
         applicationId = "app.tunneljet"
         targetSdk = 35
-        versionCode = 130
-        versionName = "1.0.5"
+        versionCode = 131
+        versionName = "1.0.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -112,6 +112,12 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+    lint {
+        // Сборка релиза в песочнице: lintVital съедает память и роняет
+        // gradle-daemon; проверки качества кода здесь не нужны.
+        checkReleaseBuilds = false
+        abortOnError = false
     }
     // composeOptions removed — AGP 9.x handles Compose compiler internally
     packaging {

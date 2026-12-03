@@ -211,6 +211,23 @@ pub static DC_TEST_IPS: Lazy<HashMap<i32, &'static str>> = Lazy::new(|| {
     m
 });
 
+// v1.0.6: IP официальных веб-релеев WSS (kwsN.web.telegram.org) — как в мостах
+// типа Zapret GUI. Проверено 2026-12-03: на классических MTProto-адресах
+// (149.154.175.x и т.п.) веб-релей НЕ отвечает (TLS/upgrade-таймаут), а на
+// этих адресах WS-handshake успешен (HTTP 101) на всех DC — DC1/DC3:
+// 149.154.174.100, DC2/DC4: 149.154.167.220 (+запасной .99), DC5: 149.154.170.100.
+// DNS для web.telegram.org в РФ ненадёрен, поэтому адреса зашиты — так же
+// делают мосты («адреса входа зашиты, не из DNS»).
+pub static WSS_RELAY_IPS: Lazy<HashMap<i32, Vec<&'static str>>> = Lazy::new(|| {
+    let mut m: HashMap<i32, Vec<&'static str>> = HashMap::new();
+    m.insert(1, vec!["149.154.174.100"]);
+    m.insert(2, vec!["149.154.167.220", "149.154.167.99"]);
+    m.insert(3, vec!["149.154.174.100"]);
+    m.insert(4, vec!["149.154.167.220", "149.154.167.99"]);
+    m.insert(5, vec!["149.154.170.100"]);
+    m
+});
+
 // Telegram protocols & DC mapping
 pub fn valid_proto(p: u32) -> bool {
     matches!(p, 0xEFEFEFEF | 0xEEEEEEEE | 0xDDDDDDDD)

@@ -65,6 +65,16 @@ pub fn resolve_fallback_target(dc: i32, _is_media: bool, is_test: bool) -> Strin
     }
 }
 
+// v1.0.6: адрес(а) официального веб-релея WSS для прямого подключения
+// (см. config::WSS_RELAY_IPS). Пустой вектор -> соединяемся по имени (DNS/DoH).
+pub fn ws_relay_targets(dc: i32) -> Vec<String> {
+    let effective = DC_OVERRIDES.get(&dc).copied().unwrap_or(dc);
+    WSS_RELAY_IPS
+        .get(&effective)
+        .map(|v| v.iter().map(|s| s.to_string()).collect())
+        .unwrap_or_default()
+}
+
 pub fn ws_domains(dc: i32, is_media: bool) -> Vec<String> {
     let mut effective_dc = dc;
     if let Some(o) = DC_OVERRIDES.get(&dc) {
@@ -2160,10 +2170,20 @@ async fn serve_core<R, W>(
         .get(&dc_key)
         .map(|until| now < *until)
         .unwrap_or(false);
-    let ip_cooldown_active = if target.is_empty() {
-        false
+    // v1.0.6: для прямого WSS используем адреса веб-релеев (WSS_RELAY_IPS),
+    // а не классические MTProto-IP: веб-релей на них не отвечает (проверено
+    // 2026-12-03: HTTP 101 на адресах релеев, таймаут на старых MTProto-IP).
+    let pool_ip = if !target.is_empty() {
+        target.clone()
     } else {
-        IP_FAIL_UNTIL.read().get(&target).map(|until| now < *until).unwrap_or(false)
+        ws_relay_targets(dc).first().cloned().unwrap_or_default()
+    };
+    let ip_cooldown_active = {
+        let map = IP_FAIL_UNTIL.read();
+        let on_cooldown = |ip: &String| {
+            !ip.is_empty() && map.get(ip).map(|until| now < *until).unwrap_or(false)
+        };
+        on_cooldown(&target) || on_cooldown(&pool_ip)
     };
     let is_any_cf_fallback =
         CFPROXY_ENABLED.load(Ordering::Relaxed) || !CF_WORKER_DOMAINS.read().is_empty();
@@ -2183,7 +2203,7 @@ async fn serve_core<R, W>(
                 let domains = ws_domains(dc, is_media);
                 pooled_ws = pools
                     .ws
-                    .get(dc, is_media, target.clone(), domains)
+                    .get(dc, is_media, pool_ip.clone(), domains)
                     .await;
             }
             if pooled_ws.is_none() {
@@ -2238,68 +2258,88 @@ async fn serve_core<R, W>(
     let mut ws_opt = pooled_ws;
     let mut ws_failed_redirect = false;
     let mut ws_timed_out = false;
+    let mut timed_out_ip: Option<String> = None;
     let mut all_redirects = true;
 
     if ws_opt.is_none() && !is_test_dc {
         ws_opt = pools
             .ws
-            .get(dc, is_media, target.clone(), domains.clone())
+            .get(dc, is_media, pool_ip.clone(), domains.clone())
             .await;
         if ws_opt.is_some() {
-            linfo!("[{}] DC{}{} -> pool hit via {}", label, dc, m_tag, target);
+            linfo!("[{}] DC{}{} -> pool hit via {}", label, dc, m_tag, pool_ip);
         }
     }
 
     if ws_opt.is_none() {
-        for domain in &domains {
-            let url = format!("wss://{}{} via {}", domain, ws_path, target);
-            linfo!("[{}] DC{}{} -> {}", label, dc, m_tag, url);
-            match ws_connect_full_opts(&target, domain, ws_path, ws_timeout, None, None).await {
-                Ok(ws) => {
-                    all_redirects = false;
-                    ws_opt = Some(ws);
-                    break;
-                }
-                Err(WsError::Handshake(h)) if h.is_redirect() => {
-                    STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
-                    ws_failed_redirect = true;
-                    lwarn!(
-                        "[{}] DC{}{} got {} from {} -> {}",
-                        label,
-                        dc,
-                        m_tag,
-                        h.status_code,
-                        domain,
-                        if h.location.is_empty() { "?" } else { &h.location }
-                    );
-                    continue;
-                }
-                Err(WsError::Handshake(h)) => {
-                    STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
-                    all_redirects = false;
-                    lwarn!(
-                        "[{}] DC{}{} WS handshake: {}",
-                        label, dc, m_tag, h.status_line
-                    );
-                    continue;
-                }
-                Err(WsError::Timeout) => {
-                    STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
-                    ws_timed_out = true;
-                    lwarn!(
-                        "[{}] DC{}{} WS connect timed out via {}",
-                        label, dc, m_tag, domain
-                    );
-                    break;
-                }
-                Err(exc) => {
-                    STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
-                    all_redirects = false;
-                    lwarn!(
-                        "[{}] DC{}{} WS connect failed: {}",
-                        label, dc, m_tag, exc.compact()
-                    );
-                    continue;
+        // v1.0.6: сначала зашитые адреса веб-релеев (WSS_RELAY_IPS), затем
+        // имя через DNS/DoH. Таймаут одного адреса не убивает попытку —
+        // пробуем следующий (лимит: ws_timeout на адрес).
+        let mut ws_ips: Vec<String> = if !target.is_empty() {
+            vec![target.clone()]
+        } else {
+            let mut v = ws_relay_targets(dc);
+            v.push(String::new());
+            v
+        };
+        if ws_ips.is_empty() {
+            ws_ips.push(String::new());
+        }
+        'direct: for domain in &domains {
+            for ip in &ws_ips {
+                let shown = if ip.is_empty() { domain.as_str() } else { ip.as_str() };
+                linfo!(
+                    "[{}] DC{}{} -> wss://{}{} via {}",
+                    label, dc, m_tag, domain, ws_path, shown
+                );
+                match ws_connect_full_opts(ip, domain, ws_path, ws_timeout, None, None).await {
+                    Ok(ws) => {
+                        all_redirects = false;
+                        ws_opt = Some(ws);
+                        break 'direct;
+                    }
+                    Err(WsError::Handshake(h)) if h.is_redirect() => {
+                        STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
+                        ws_failed_redirect = true;
+                        lwarn!(
+                            "[{}] DC{}{} got {} from {} -> {}",
+                            label,
+                            dc,
+                            m_tag,
+                            h.status_code,
+                            domain,
+                            if h.location.is_empty() { "?" } else { &h.location }
+                        );
+                        continue;
+                    }
+                    Err(WsError::Handshake(h)) => {
+                        STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
+                        all_redirects = false;
+                        lwarn!(
+                            "[{}] DC{}{} WS handshake: {}",
+                            label, dc, m_tag, h.status_line
+                        );
+                        continue;
+                    }
+                    Err(WsError::Timeout) => {
+                        STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
+                        ws_timed_out = true;
+                        timed_out_ip = Some(ip.clone());
+                        lwarn!(
+                            "[{}] DC{}{} WS connect timed out via {}",
+                            label, dc, m_tag, shown
+                        );
+                        continue;
+                    }
+                    Err(exc) => {
+                        STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
+                        all_redirects = false;
+                        lwarn!(
+                            "[{}] DC{}{} WS connect failed: {}",
+                            label, dc, m_tag, exc.compact()
+                        );
+                        continue;
+                    }
                 }
             }
         }
@@ -2309,13 +2349,20 @@ async fn serve_core<R, W>(
 
     // WS failed -> fallback (порт оригинала 1-в-1).
     if ws_opt.is_none() {
-        if ws_timed_out && !target.is_empty() {
-            IP_FAIL_UNTIL
-                .write()
-                .insert(target.clone(), now + IP_FAIL_COOLDOWN);
+        if ws_timed_out {
+            let cool_ip = timed_out_ip.clone().unwrap_or_default();
+            if !cool_ip.is_empty() {
+                IP_FAIL_UNTIL
+                    .write()
+                    .insert(cool_ip.clone(), now + IP_FAIL_COOLDOWN);
+            }
             linfo!(
                 "[{}] DC{}{} WS connect to {} timed out, cooldown for {}s",
-                label, dc, m_tag, target, IP_FAIL_COOLDOWN as i64
+                label,
+                dc,
+                m_tag,
+                timed_out_ip.as_deref().unwrap_or("-"),
+                IP_FAIL_COOLDOWN as i64
             );
         }
 
@@ -2364,6 +2411,9 @@ async fn serve_core<R, W>(
 
     if !target.is_empty() {
         IP_FAIL_UNTIL.write().remove(&target);
+    }
+    if !pool_ip.is_empty() {
+        IP_FAIL_UNTIL.write().remove(&pool_ip);
     }
     pools.ws.report_success(dc, is_media).await;
     STATS.connections_ws.fetch_add(1, Ordering::Relaxed);
