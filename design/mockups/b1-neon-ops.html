@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 540px; height: 960px; overflow: hidden; background: #05061A; }
+  body {
+    position: relative;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    color: #E6F7FF;
+    background:
+      radial-gradient(ellipse at 86% -8%, rgba(0,240,255,0.16), transparent 46%),
+      radial-gradient(ellipse at 4% 26%, rgba(255,43,214,0.17), transparent 50%),
+      radial-gradient(ellipse at 50% 116%, rgba(110,107,255,0.30), transparent 56%),
+      linear-gradient(#05061A, #06071A 52%, #04050E);
+  }
+  .floor {
+    position: absolute; left: -40%; right: -40%; bottom: -110px; height: 380px;
+    background-image:
+      linear-gradient(rgba(0,240,255,0.20) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,43,214,0.18) 1px, transparent 1px);
+    background-size: 46px 34px;
+    transform: perspective(300px) rotateX(62deg);
+    transform-origin: top center;
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 8%, transparent 86%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 8%, transparent 86%);
+    opacity: 0.5;
+  }
+  .scan {
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.13) 0 1px, transparent 1px 4px);
+  }
+  .screen { position: relative; z-index: 3; height: 960px; padding: 14px 22px 16px; display: flex; flex-direction: column; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; height: 22px; font-size: 11px; letter-spacing: 1.4px; color: #8CA0E8; }
+  .topbar { margin-top: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .brandwrap { position: relative; }
+  .brand {
+    font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+    font-size: 24px; font-weight: 900; letter-spacing: 5px; color: #00F0FF; line-height: 1;
+    text-shadow: 2px 0 rgba(255,43,214,0.8), -2px 0 rgba(123,92,255,0.8), 0 0 22px rgba(0,240,255,0.55);
+  }
+  .brand::after {
+    content: "TUNNELJET"; position: absolute; left: 5px; top: 2px; width: 100%;
+    color: rgba(255,43,214,0.35); clip-path: inset(46% 0 34% 0); pointer-events: none;
+  }
+  .ver { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 1.5px; color: #8CA0E8; font-weight: 700; }
+  .dot { width: 8px; height: 8px; background: #00F0FF; box-shadow: 0 0 10px #00F0FF; transform: rotate(45deg); }
+  .panel-wrap {
+    margin-top: 18px; flex: 1; min-height: 0; padding: 1px;
+    background: linear-gradient(135deg, rgba(0,240,255,0.92) 0%, rgba(0,240,255,0.22) 30%, rgba(123,92,255,0.42) 64%, rgba(255,43,214,0.88) 100%);
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+  }
+  .panel {
+    height: 100%; width: 100%;
+    background: linear-gradient(160deg, rgba(10,13,36,0.95), rgba(5,6,20,0.97));
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+    display: flex; flex-direction: column;
+  }
+  .panel-head {
+    height: 38px; flex: none; padding: 395px 0 0; padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(0,240,255,128);
+    border-bottom-color: rgba(0,240,255,0.22);
+    background: linear-gradient(90deg, rgba(0,240,255,0.09), rgba(255,43,214,0.05));
+    font-size: 12px; letter-spacing: 1.1px;
+  }
+  .panel-head .prompt { color: #00F0FF; }
+  .panel-head .addr { color: #8CA0E8; font-size: 11px; }
+  .panel-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 24px; }
+  .cmd { font-size: 13px; color: #9FB0F0; letter-spacing: 0.5px; }
+  .state {
+    margin-top: 15px; font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+    font-size: 54px; font-weight: 900; line-height: 1.02; letter-spacing: 4px; color: #00F0FF;
+    text-shadow: 3px 0 rgba(255,43,214,0.55), -3px 0 rgba(123,92,255,0.7), 0 0 26px rgba(0,240,255,0.7);
+  }
+  .detail { margin-top: 15px; display: flex; align-items: center; font-size: 13px; letter-spacing: 0.3px; }
+  .detail .caret { color: #FF2BD6; margin-right: 7px; font-weight: 700; }
+  .detail .txt { color: #E6F7FF; white-space: nowrap; }
+  .cursor { width: 9px; height: 16px; margin-left: 7px; background: #00F0FF; box-shadow: 0 0 10px rgba(0,240,255,0.8); }
+  .panel-div { margin-top: 24px; height: 1px; background: linear-gradient(90deg, rgba(255,43,214,0.65), rgba(0,240,255,0.55), transparent); }
+  .hint { margin-top: 12px; font-size: 11.5px; color: #9FB0F0; letter-spacing: 0.3px; }
+  .hint b { color: #00F0FF; font-weight: 700; }
+  .btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 0;
+    font-weight: 900; letter-spacing: 2.2px;
+  }
+  .btn-stop {
+    margin-top: 18px; height: 54px; font-size: 14px; color: #FF9AB0; letter-spacing: 2.4px;
+    background: rgba(30, 10, 24, 0.72);
+    border: 1px solid #FF5C7A;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    font-family: "Cascadia Mono", Consolas, monospace;
+  }
+  .btn-apply {
+    margin-top: 10px; height: 62px; font-size: 17px; color: #04061A;
+    background: linear-gradient(90deg, #00E5FF 0%, #3FC4FF 48%, #7B5CFF 100%);
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    box-shadow: 0 0 28px rgba(0,229,255,0.36);
+    font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+  }
+  .footer { margin-top: 8px; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+  .link { font-size: 12px; letter-spacing: 2px; color: #8CA0E8; font-weight: 700; }
+  .link .heart { color: #FF2BD6; }
+</style>
+</head>
+<body>
+  <div class="floor"></div>
+  <div class="screen">
+    <div class="statusbar"><span>12:00</span><span>5G &#9646;&#9646;&#9646; &#9648;</span></div>
+    <div class="topbar">
+      <div class="brandwrap"><div class="brand">TUNNELJET</div></div>
+      <div class="ver"><span class="dot"></span><span>v1.1.0</span></div>
+    </div>
+    <div class="panel-wrap">
+      <div class="panel">
+        <div class="panel-head"><span class="prompt">root@tunneljet:~#</span><span class="addr">WSS &#183; 127.0.0.1:1443</span></div>
+        <div class="panel-body">
+          <div class="cmd">$ ./tunneljet --status</div>
+          <div class="state">ONLINE</div>
+          <div class="detail"><span class="caret">&gt;</span><span class="txt">secure tunnel &#183; 127.0.0.1:1443</span><span class="cursor"></span></div>
+          <div class="panel-div"></div>
+          <div class="hint">next step: tap <b>APPLY IN TELEGRAM</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn btn-stop">STOP PROXY</div>
+    <div class="btn btn-apply">APPLY IN TELEGRAM</div>
+    <div class="footer"><span class="link">ABOUT</span><span class="link">THANKS <span class="heart">&#9829;</span></span></div>
+  </div>
+  <div class="scan"></div>
+</body>
+</html>

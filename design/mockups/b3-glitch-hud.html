@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 540px; height: 960px; overflow: hidden; background: #03040C; }
+  body {
+    position: relative;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    color: #E6F7FF;
+    background:
+      radial-gradient(ellipse at 82% 6%, rgba(0,240,255,0.13), transparent 42%),
+      radial-gradient(ellipse at 8% 92%, rgba(255,43,214,0.15), transparent 46%),
+      radial-gradient(ellipse at 50% 48%, rgba(52,44,140,0.22), transparent 62%),
+      linear-gradient(#03040C, #05061A 50%, #03040C);
+  }
+  .lines {
+    position: absolute; inset: 0; opacity: 0.55;
+    background-image:
+      linear-gradient(90deg, rgba(0,240,255,0.07) 1px, transparent 1px),
+      linear-gradient(rgba(0,240,255,0.05) 1px, transparent 1px);
+    background-size: 54px 54px;
+    mask-image: radial-gradient(ellipse at 50% 46%, #000 30%, transparent 84%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 30%, transparent 84%);
+  }
+  .scan {
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.14) 0 1px, transparent 1px 4px);
+  }
+  .screen { position: relative; z-index: 3; height: 960px; padding: 14px 22px 16px; display: flex; flex-direction: column; }
+  .statusbar { display: flex; justify-content: space-between; align-items: center; height: 22px; font-size: 11px; letter-spacing: 1.4px; color: #8CA0E8; }
+  .topbar { margin-top: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { position: relative; font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif; font-size: 21px; font-weight: 900; letter-spacing: 5px; color: #E6F7FF; line-height: 1; }
+  .brand::before, .brand::after { content: "TUNNELJET"; position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+  .brand::before { color: #00F0FF; clip-path: inset(0 0 62% 0); transform: translate(-2px, -1px); opacity: 0.85; }
+  .brand::after { color: #FF2BD6; clip-path: inset(58% 0 0 0); transform: translate(2px, 1px); opacity: 0.85; }
+  .ver { display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: 1.4px; color: #8CA0E8; font-weight: 700; }
+  .ver .tag { color: #00F0FF; }
+  .hud { position: relative; margin-top: 22px; flex: 1; min-height: 0; padding: 22px; display: flex; flex-direction: column; justify-content: center; }
+  .corner { position: absolute; width: 26px; height: 26px; border: 2px solid #00F0FF; opacity: 0.9; filter: drop-shadow(0 0 6px rgba(0,240,255,0.55)); }
+  .corner.tl { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  .corner.tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+  .corner.bl { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+  .corner.br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+  .metaline { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 1.2px; color: #8CA0E8; }
+  .metaline .left { color: #00F0FF; }
+  .cmd { margin-top: 16px; font-size: 13px; color: #9FB0F0; letter-spacing: 0.5px; }
+  .state {
+    position: relative; margin-top: 12px;
+    font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+    font-size: 61px; font-weight: 900; line-height: 1.0; letter-spacing: 4px; color: #E6F7FF;
+    text-shadow: 4px 0 rgba(0,240,255,0.72), -4px 0 rgba(255,43,214,0.72), 0 0 30px rgba(0,240,255,0.35);
+  }
+  .state::before, .state::after { content: "LINKING"; position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+  .state::before { color: #00F0FF; clip-path: inset(0 0 68% 0); transform: translate(-3px, -2px); opacity: 0.55; }
+  .state::after { color: #FF2BD6; clip-path: inset(64% 0 0 0); transform: translate(3px, 2px); opacity: 0.55; }
+  .progress { margin-top: 20px; display: flex; gap: 6px; width: 100%; }
+  .seg { height: 8px; flex: 1; background: rgba(0,240,255,0.14); border: 1px solid rgba(0,240,255,0.28); }
+  .seg.on { background: linear-gradient(90deg, #00E5FF, #7B5CFF); border-color: #00F0FF; box-shadow: 0 0 12px rgba(0,240,255,0.55); }
+  .seg.half { background: linear-gradient(90deg, #FF2BD6 0%, #FF2BD6 48%, rgba(0,240,255,0.14) 48%); border-color: rgba(255,43,214,0.65); }
+  .detail { margin-top: 18px; display: flex; align-items: center; font-size: 13px; letter-spacing: 0.3px; }
+  .detail .caret { color: #FF2BD6; margin-right: 7px; font-weight: 700; }
+  .detail .txt { color: #E6F7FF; }
+  .cursor { width: 9px; height: 16px; margin-left: 7px; background: #00F0FF; box-shadow: 0 0 10px rgba(0,240,255,0.8); }
+  .chips { margin-top: 26px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 10.5px; letter-spacing: 1.2px; color: #9FB0F0; border: 1px solid rgba(0,240,255,0.28); padding: 4px 8px; background: rgba(8,11,30,0.6); }
+  .chip b { color: #00F0FF; font-weight: 700; }
+  .btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; border-radius: 0;
+    font-weight: 900; letter-spacing: 2.4px;
+  }
+  .btn-cancel {
+    margin-top: 20px; height: 58px; font-size: 15px; color: #FFC857; letter-spacing: 2.8px;
+    background: rgba(22, 16, 6, 0.72);
+    border: 1px solid #FFC857;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    font-family: "Cascadia Mono", Consolas, monospace;
+    box-shadow: inset 0 0 20px rgba(255,200,87,0.08), 0 0 18px rgba(255,200,87,91);
+    box-shadow: inset 0 0 20px rgba(255,200,87,0.08);
+  }
+  .btn-apply {
+    margin-top: 11px; height: 54px; font-size: 13.5px; color: #6B7BC0; letter-spacing: 2.2px;
+    background: rgba(8, 10, 26, 0.7);
+    border: 1px solid rgba(0,240,255,0.22);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    font-family: "Cascadia Mono", Consolas, monospace;
+  }
+  .footer { margin-top: 8px; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+  .link { font-size: 12px; letter-spacing: 2px; color: #8CA0E8; font-weight: 700; }
+  .link .heart { color: #FF2BD6; }
+</style>
+</head>
+<body>
+  <div class="lines"></div>
+  <div class="screen">
+    <div class="statusbar"><span>12:00</span><span>5G &#9646;&#9646;&#9646; &#9648;</span></div>
+    <div class="topbar">
+      <div class="brand">TUNNELJET</div>
+      <div class="ver"><span class="tag">v1.1.0</span></div>
+    </div>
+    <div class="hud">
+      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <div class="metaline"><span class="left">root@tunneljet:~#</span><span>127.0.0.1:1443</span></div>
+      <div class="cmd">$ ./tunneljet --status</div>
+      <div class="state">LINKING</div>
+      <div class="progress"><span class="seg on"></span><span class="seg on"></span><span class="seg half"></span><span class="seg"></span><span class="seg"></span></div>
+      <div class="detail"><span class="caret">&gt;</span><span class="txt">establishing secure route&#8230;</span><span class="cursor"></span></div>
+      <div class="chips"><span class="chip"><b>TLS</b> WSS:443</span><span class="chip">pool <b>4</b></span><span class="chip">route <b>auto</b></span></div>
+    </div>
+    <div class="btn btn-cancel">CANCEL</div>
+    <div class="btn btn-apply">APPLY IN TELEGRAM</div>
+    <div class="footer"><span class="link">ABOUT</span><span class="link">THANKS <span class="heart">&#9829;</span></span></div>
+  </div>
+  <div class="scan"></div>
+</body>
+</html>

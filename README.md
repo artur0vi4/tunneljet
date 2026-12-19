@@ -52,7 +52,7 @@ Telegram Android → локальный MTProto (127.0.0.1:1443) → Tunneljet (
 ## Технологии и заметки
 
 - Ядро: Rust (tokio, rustls с `webpki-roots`, reqwest), `panic = "unwind"` + `catch_unwind` на границе FFI.
-- UI: Kotlin, Jetpack Compose, Material 3, моноширинная «хакерская» тема.
+- UI: Kotlin, Jetpack Compose, Material 3, неоновая «хакерская» тема в стиле Neon Cyberpunk (вариант B): циан + маджента, глитч-заголовки, срезанные углы, статичная неоновая сетка-пол и CRT-строчки.
 - TLS включён по умолчанию: WSS на 443 с проверкой сертификатов; HTTP на 80 используется только как fallback после таймаута TLS.
 - Список CF-доменов обновляется из апстрима Flowseal (с запасной копией в этом репозитории).
 
