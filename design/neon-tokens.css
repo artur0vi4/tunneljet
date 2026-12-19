@@ -1,0 +1,133 @@
+/* Tunneljet — Neon Cyberpunk Design System v1.0 (locked 2026-12-20)
+   Портативные токены и базовые классы для веба/HTML-макетов/других проектов.
+   Android/Compose-версия: app/src/main/java/com/amurcanov/tgwsproxy/ui/Theme.kt (object Neon). */
+
+:root {
+  --neon-bg-top: #050510;
+  --neon-bg-mid: #070818;
+  --neon-bg-bottom: #04040C;
+  --neon-panel: #070A1E;
+  --neon-panel-inner-top: #0A0D26;
+  --neon-panel-inner-bottom: #050612;
+  --neon-panel-border: #1A2550;
+
+  --neon-cyan: #00F0FF;
+  --neon-cyan-soft: #7FF6FF;
+  --neon-cyan-text: #C9FBFF;
+  --neon-magenta: #FF2BD6;
+  --neon-violet: #7B5CFF;
+
+  --neon-text: #E6F7FF;
+  --neon-text-dim: #8CA0E8;
+  --neon-text-dim2: #9FB0F0;
+  --neon-amber: #FFC857;
+  --neon-danger: #FF5C7A;
+  --neon-danger-soft: #FF9AB6;
+  --neon-btn-text: #070414;
+  --neon-secondary-bg: rgba(6, 10, 30, 0.82);
+
+  --neon-font-display: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+  --neon-font-mono: "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  --neon-cut-panel: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  --neon-cut-primary: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  --neon-cut-secondary: polygon(0 0, calc(100% - 13px) 0, 100% 13px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+  --neon-gradient-cta: linear-gradient(90deg, #FF2BD6 0%, #A347FF 52%, #6E6BFF 100%);
+  --neon-gradient-border: linear-gradient(135deg, #00F0FF 0%, rgba(0,240,255,0.25) 30%, rgba(123,92,255,0.55) 64%, #FF2BD6 100%);
+}
+
+/* Фон с засветками и перспективной сеткой-полом (статичный) */
+.neon-bg {
+  position: relative;
+  color: var(--neon-text);
+  font-family: var(--neon-font-mono);
+  background:
+    radial-gradient(ellipse at 6% 0%, rgba(255,43,214,0.20), transparent 46%),
+    radial-gradient(ellipse at 96% 18%, rgba(0,240,255,0.16), transparent 48%),
+    radial-gradient(ellipse at 50% 112%, rgba(123,92,255,0.30), transparent 56%),
+    linear-gradient(var(--neon-bg-top), var(--neon-bg-mid) 52%, var(--neon-bg-bottom));
+}
+
+/* Панель: срезанные углы + градиентная рамка 1px (внешний слой — рамка, внутренний — фон) */
+.neon-panel {
+  position: relative;
+  padding: 1px;
+  background: var(--neon-gradient-border);
+  clip-path: var(--neon-cut-panel);
+}
+.neon-panel > .neon-panel-inner {
+  height: 100%;
+  width: 100%;
+  clip-path: var(--neon-cut-panel);
+  background: linear-gradient(165deg, rgba(10,13,38,0.97), rgba(5,6,18,0.98));
+}
+
+/* Текст с RGB-расслоением — только для логотипа и крупного статуса */
+.neon-glitch {
+  position: relative;
+  font-family: var(--neon-font-display);
+  color: var(--neon-cyan);
+  text-shadow: 3px 0 rgba(255,43,214,0.55), -3px 0 rgba(123,92,255,0.7), 0 0 26px rgba(0,240,255,0.55);
+}
+
+/* Кнопки */
+.neon-btn-primary {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  cursor: pointer;
+  color: var(--neon-btn-text);
+  font-family: var(--neon-font-display);
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 1.8px;
+  background: var(--neon-gradient-cta);
+  clip-path: var(--neon-cut-primary);
+}
+.neon-btn-secondary {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--neon-cyan-soft);
+  font-family: var(--neon-font-display);
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 1.6px;
+  background: var(--neon-secondary-bg);
+  border: 1px solid var(--neon-cyan);
+  clip-path: var(--neon-cut-secondary);
+}
+.neon-btn-secondary[disabled],
+.neon-btn-secondary.is-disabled {
+  cursor: default;
+  color: #6C7DB5;
+  border-color: rgba(0,240,255,0.28);
+}
+
+/* Статусы */
+.neon-status-online { color: var(--neon-cyan); }
+.neon-status-linking { color: var(--neon-amber); }
+.neon-status-offline { color: var(--neon-text); }
+
+/* Курсор */
+@keyframes neon-cursor-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.neon-cursor {
+  display: inline-block;
+  width: 10px;
+  height: 18px;
+  background: var(--neon-cyan);
+  animation: neon-cursor-blink 1.12s steps(1) infinite;
+}
+
+/* Лёгкие статичные CRT-строчки (оверлей поверх фона) */
+.neon-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.13) 0 1px, transparent 1px 4px);
+}

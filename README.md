@@ -57,6 +57,7 @@ Telegram Android → локальный MTProto (127.0.0.1:1443) → Tunneljet (
 - UI: Kotlin, Jetpack Compose, Material 3, неоновая «хакерская» тема в стиле Neon Cyberpunk (вариант B): циан + маджента, глитч-заголовки, срезанные углы, статичная неоновая сетка-пол и CRT-строчки. Иконка запуска — неоновое кольцо-портал с бумажным самолётиком и глитч-слоями (`ic_launcher_bg/fg/mono`), превью — `design/icon-neon-preview.png`.
 - Транспорт по умолчанию — как в v1.0.6: `DISABLE_SECURE = true` (HTTP:80 до CF-доменов, устойчивее в сетях с DPI/блокировками TLS). TLS-режим с проверкой сертификатов (`webpki-roots`) и TLS→HTTP fallback остаются в ядре и включаются через `SetDisableSecure(0)`.
 - Список CF-доменов обновляется из апстрима Flowseal (с запасной копией в этом репозитории).
+- Дизайн-система проекта зафиксирована: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) + переносимые токены `design/tokens.json` и `design/neon-tokens.css`.
 
 ## Лицензия
 
