@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; background: #050510; }
+  body { position: relative; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; color: #E6F7FF; }
+  .bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 8% 0%, rgba(255,43,214,0.22), transparent 44%),
+      radial-gradient(ellipse at 96% 18%, rgba(0,240,255,0.16), transparent 46%),
+      radial-gradient(ellipse at 50% 112%, rgba(123,92,255,0.36), transparent 56%),
+      linear-gradient(135deg, #050510 0%, #080A1F 52%, #04040C 100%);
+  }
+  .floor {
+    position: absolute; left: -10%; right: -10%; bottom: -230px; height: 500px;
+    background-image:
+      linear-gradient(rgba(255,43,214,0.36) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,240,255,0.22) 1px, transparent 1px);
+    background-size: 70px 46px;
+    transform: perspective(460px) rotateX(63deg);
+    transform-origin: top center;
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 5%, transparent 86%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 5%, transparent 86%);
+    opacity: 0.5;
+  }
+  .scan {
+    position: absolute; inset: 0; pointer-events: none; z-index: 9;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.13) 0 1px, transparent 1px 4px);
+  }
+  .left { position: absolute; left: 86px; top: 92px; width: 860px; z-index: 3; }
+  .brand {
+    position: relative; font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+    font-size: 96px; font-weight: 900; letter-spacing: 6px; line-height: 1; color: #00F0FF; width: fit-content;
+    text-shadow: 4px 0 rgba(255,43,214,0.85), -4px 0 rgba(123,92,255,0.85), 0 0 38px rgba(0,240,255,0.5);
+  }
+  .brand::after {
+    content: "TUNNELJET"; position: absolute; left: 9px; top: 5px; width: 100%;
+    color: rgba(255,43,214,0.42); clip-path: inset(46% 0 34% 0); pointer-events: none;
+  }
+  .kicker { margin-top: 20px; font-size: 20px; letter-spacing: 2.6px; color: #FFB3F2; font-weight: 700; }
+  .desc { margin-top: 14px; font-size: 18px; line-height: 1.55; letter-spacing: 0.7px; color: #C9FBFF; max-width: 760px; }
+  .list { margin-top: 34px; display: flex; flex-direction: column; gap: 16px; }
+  .row { display: flex; gap: 14px; align-items: baseline; font-size: 18px; letter-spacing: 0.6px; color: #E6F7FF; }
+  .row .arrow { color: #FF2BD6; font-weight: 700; }
+  .row b { color: #00F0FF; font-weight: 700; }
+  .chips { display: flex; gap: 12px; margin-top: 38px; }
+  .chip { font-size: 14px; letter-spacing: 1.8px; font-weight: 700; color: #C9FBFF; border: 1px solid rgba(0,240,255,0.38); padding: 8px 13px; background: rgba(8,12,32,0.62); }
+  .chip i { color: #FF2BD6; font-style: normal; margin-right: 6px; }
+  .url { position: absolute; left: 86px; bottom: 54px; font-size: 18px; letter-spacing: 2px; color: #8CA0E8; font-weight: 700; z-index: 3; }
+  .url b { color: #00F0FF; }
+  .phone-wrap { position: absolute; right: 170px; top: 48px; z-index: 3; width: 450px; height: 804px; }
+  .phone-glow {
+    position: absolute; left: -150px; top: -60px; width: 760px; height: 920px;
+    background: radial-gradient(ellipse at center, rgba(0,240,255,0.20), rgba(255,43,214,0.12) 46%, transparent 70%);
+    filter: blur(10px);
+  }
+  .phone {
+    position: relative; width: 450px; height: 800px; border-radius: 44px; overflow: hidden;
+    border: 1px solid rgba(0,240,255,0.55);
+    box-shadow: 0 34px 90px rgba(0,0,0,0.72), 0 0 46px rgba(0,240,255,0.18), 0 0 90px rgba(255,43,214,0.12);
+  }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .phone-caption { margin-top: 18px; text-align: center; font-size: 14px; letter-spacing: 1.8px; color: #8CA0E8; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="floor"></div>
+  <div class="left">
+    <div class="brand">TUNNELJET</div>
+    <div class="kicker">NEON CYBERPUNK UI · ВАРИАНТ B</div>
+    <div class="desc">Локальный MTProto-прокси для Telegram на Android. Один экран, две кнопки, никаких настроек — всё лишнее убрано, осталось главное.</div>
+    <div class="list">
+      <div class="row"><span class="arrow">&gt;</span><span><b>Экран:</b> «Запустить прокси» · «Применить в Telegram» · «О программе» · «Спасибо»</span></div>
+      <div class="row"><span class="arrow">&gt;</span><span><b>Статусы:</b> ОФФЛАЙН · ЗАПУСК · ОНЛАЙН + подсказка следующего шага</span></div>
+      <div class="row"><span class="arrow">&gt;</span><span><b>Стиль:</b> неоновая сетка-пол, глитч-статус, срезанные углы, статичный фон</span></div>
+      <div class="row"><span class="arrow">&gt;</span><span><b>Иконка:</b> неоновое кольцо-портал + бумажный самолётик с глитч-слоями</span></div>
+    </div>
+    <div class="chips">
+      <span class="chip"><i>&gt;</i>v1.1.1</span>
+      <span class="chip"><i>&gt;</i>RUST CORE</span>
+      <span class="chip"><i>&gt;</i>KOTLIN / COMPOSE</span>
+      <span class="chip"><i>&gt;</i>NO SETTINGS</span>
+    </div>
+  </div>
+  <div class="phone-wrap">
+    <div class="phone-glow"></div>
+    <div class="phone"><img src="mockups/variant-b-neon.png" alt="Tunneljet Neon UI"></div>
+    <div class="phone-caption">UI-КОНЦЕПТ · NEON CYBERPUNK (ВАРИАНТ B)</div>
+  </div>
+  <div class="url"><b>github.com/</b>artur0vi4/tunneljet</div>
+  <div class="scan"></div>
+</body>
+</html>

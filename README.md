@@ -1,5 +1,7 @@
 # Tunneljet
 
+![Tunneljet — Neon Cyberpunk](brand/social-preview.png)
+
 **Tunneljet** — локальный **MTProto-прокси для Telegram** на Android: один экран, две кнопки, никаких настроек.
 
 Приложение перенаправляет трафик Telegram через защищённые WebSocket-соединения (WSS через Cloudflare или напрямую к веб-релеям Telegram). Под капотом — нативное ядро на Rust и интерфейс на Kotlin / Jetpack Compose.
