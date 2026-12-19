@@ -9,8 +9,6 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-const val UPDATE_CHECK_NEVER = -1
-const val DEFAULT_UPDATE_CHECK_INTERVAL_HOURS = 12
 private const val UPDATE_LOG_TAG = "TgWsProxy"
 private const val GITHUB_RELEASES_URL = "https://api.github.com/repos/artur0vi4/tunneljet/releases?per_page=30"
 private const val GITHUB_LATEST_RELEASE_URL = "https://api.github.com/repos/artur0vi4/tunneljet/releases/latest"
@@ -23,27 +21,6 @@ private val VERSION_NUMBER_REGEX = Regex("\\d+(?:\\.\\d+)*")
 @Volatile
 private var githubApiCooldownUntilMs = 0L
 
-fun updateIntervalHoursToMillis(hours: Int): Long? = when {
-    hours <= 0 -> null
-    else -> hours * 60L * 60L * 1000L
-}
-
-fun updateIntervalLabel(context: Context, hours: Int): String = when (hours) {
-    7 -> context.getString(R.string.interval_7h)
-    24 -> context.getString(R.string.interval_24h)
-    48 -> context.getString(R.string.interval_48h)
-    UPDATE_CHECK_NEVER -> context.getString(R.string.interval_never)
-    else -> context.getString(R.string.interval_hours, hours)
-}
-
-fun updateIntervalLabel(hours: Int): String = when (hours) {
-    7 -> "7 h"
-    24 -> "24 h"
-    48 -> "48 h"
-    UPDATE_CHECK_NEVER -> "Never"
-    else -> "$hours h"
-}
-
 data class AppReleaseInfo(
     val versionTag: String,
     val releaseUrl: String,
@@ -54,9 +31,6 @@ enum class RemoteVersionSource {
     Release,
     Tag
 }
-
-const val UPDATE_DIALOG_ACTION_POSTPONED = "postponed"
-const val UPDATE_DIALOG_ACTION_UPDATE = "update"
 
 suspend fun fetchLatestReleaseInfo(localVersion: String? = null): AppReleaseInfo? = withContext(Dispatchers.IO) {
     val latestRelease = fetchReleaseFromLatestWebRedirect()

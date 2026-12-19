@@ -55,9 +55,10 @@ fun AppUpdateDialog(
         )
     ) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 8.dp,
+            shape = RoundedCornerShape(2.dp),
+            color = Hack.panel,
+            tonalElevation = 0.dp,
+            border = androidx.compose.foundation.BorderStroke(1.dp, Hack.panelBorder),
             modifier = Modifier.fillMaxWidth(0.92f)
         ) {
             Column(
@@ -108,7 +109,7 @@ fun AppUpdateDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(50.dp),
-                        shape = RoundedCornerShape(22.dp)
+                        shape = RoundedCornerShape(2.dp)
                     ) {
                         Text(
                             text = stringResource(com.amurcanov.tgwsproxy.R.string.later),
@@ -121,7 +122,7 @@ fun AppUpdateDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(50.dp),
-                        shape = RoundedCornerShape(22.dp)
+                        shape = RoundedCornerShape(2.dp)
                     ) {
                         Text(
                             text = actionLabel,

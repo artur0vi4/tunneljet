@@ -1,8 +1,8 @@
 @echo off
 setlocal enabledelayedexpansion
 
-echo === TG WS Proxy APK Build Script ===
-echo === Output: 3 APKs (universal, arm64-v8a, armeabi-v7a) ===
+echo === Tunneljet APK Build Script ===
+echo === Output: 3 APKs (universal, arm64, arm32) ===
 echo.
 
 set "VERSION_NAME="
@@ -16,7 +16,7 @@ if not defined VERSION_NAME (
     pause
     exit /b 1
 )
-set "RELEASE_PREFIX=v%VERSION_NAME%-android"
+set "RELEASE_PREFIX=Tunneljet-v%VERSION_NAME%"
 echo Version: %VERSION_NAME%
 echo Base prefix: %RELEASE_PREFIX%
 echo.
@@ -38,7 +38,6 @@ if "%MISSING%"=="1" (
     exit /b 1
 )
 
-echo Incremental build...
 echo Building release APKs...
 call gradlew assembleRelease --no-daemon
 
@@ -64,26 +63,26 @@ if exist "%APK_DIR%\universal\release\app-universal-release.apk" (
 )
 
 if exist "%APK_DIR%\arm64\release\app-arm64-release.apk" (
-    copy /Y "%APK_DIR%\arm64\release\app-arm64-release.apk" "app\release\%RELEASE_PREFIX%-v8a-minsdk24.apk" >nul
-    for %%F in ("app\release\%RELEASE_PREFIX%-v8a-minsdk24.apk") do echo   [OK] %%~nxF  [%%~zF bytes]
+    copy /Y "%APK_DIR%\arm64\release\app-arm64-release.apk" "app\release\%RELEASE_PREFIX%-arm64.apk" >nul
+    for %%F in ("app\release\%RELEASE_PREFIX%-arm64.apk") do echo   [OK] %%~nxF  [%%~zF bytes]
 ) else (
-    echo   [!!] arm64-v8a APK not found
+    echo   [!!] arm64 APK not found
 )
 
 if exist "%APK_DIR%\arm32\release\app-arm32-release.apk" (
-    copy /Y "%APK_DIR%\arm32\release\app-arm32-release.apk" "app\release\%RELEASE_PREFIX%-v7a-minsdk21.apk" >nul
-    for %%F in ("app\release\%RELEASE_PREFIX%-v7a-minsdk21.apk") do echo   [OK] %%~nxF  [%%~zF bytes]
+    copy /Y "%APK_DIR%\arm32\release\app-arm32-release.apk" "app\release\%RELEASE_PREFIX%-arm32.apk" >nul
+    for %%F in ("app\release\%RELEASE_PREFIX%-arm32.apk") do echo   [OK] %%~nxF  [%%~zF bytes]
 ) else (
-    echo   [!!] armeabi-v7a APK not found
+    echo   [!!] arm32 APK not found
 )
 
 echo.
 echo === DONE ===
 echo Output directory: app\release\
 echo.
-echo   %RELEASE_PREFIX%-universal.apk    - все архитектуры в одном APK
-echo   %RELEASE_PREFIX%-v8a-minsdk24.apk - только 64-bit ARM
-echo   %RELEASE_PREFIX%-v7a-minsdk21.apk - только 32-bit ARM
-
+echo   %RELEASE_PREFIX%-universal.apk - use this if unsure (any phone)
+echo   %RELEASE_PREFIX%-arm64.apk     - 64-bit ARM, Android 7+
+echo   %RELEASE_PREFIX%-arm32.apk     - 32-bit ARM, Android 5+
 echo.
+
 pause

@@ -96,7 +96,6 @@ class ProxyService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> {
-                LogManager.clearLogs()
                 val bindIp = intent.getStringExtra(EXTRA_BIND_IP) ?: "127.0.0.1"
                 val port = intent.getIntExtra(EXTRA_PORT, 1443)
                 val ips = intent.getStringExtra(EXTRA_IPS) ?: ""
@@ -216,6 +215,9 @@ class ProxyService : Service() {
                 NativeProxy.setPoolSize(poolSize)
                 NativeProxy.setCfProxyCacheDir(cacheDir.absolutePath)
                 NativeProxy.setCfProxyConfig(cfEnabled, cfPriority, cfDomain)
+                // v1.1.0: явно включаем TLS (раньше обвязка не вызывала этот сеттер,
+                // а в ядре дефолт был DISABLE_SECURE=true — ходили на порт 80 без TLS).
+                NativeProxy.setDisableSecure(false)
                 val result = NativeProxy.startProxy(bindIp, port, ips, secretKey, 1)
                 if (result == 0) {
                     serviceScope.launch {
@@ -531,7 +533,6 @@ class ProxyService : Service() {
         if (!isRunning) {
             _isVerifiedRunning.value = false
         }
-        ProxyTileService.requestSync(this)
     }
 
     private fun createNotificationChannel() {

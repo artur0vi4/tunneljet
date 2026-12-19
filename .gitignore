@@ -13,9 +13,11 @@ captures/
 *.apk
 *.aab
 *.ap_
+*.idsig
 
-# Native libs собираются из Rust через build_so.bat / CI — не коммитим бинарники
-app/src/main/jniLibs/
+# Native libs собираются из Rust через build_so.bat и коммитятся в репозиторий:
+# они нужны для build_apk.bat и релизных APK без локальной сборки Rust.
+# (app/src/main/jniLibs/ сознательно НЕ игнорируется.)
 
 # Локальная конфигурация и секреты — НЕ коммитить
 local.properties
