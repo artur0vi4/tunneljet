@@ -55,10 +55,10 @@ fun AppUpdateDialog(
         )
     ) {
         Surface(
-            shape = RoundedCornerShape(2.dp),
-            color = Hack.panel,
+            shape = androidx.compose.foundation.shape.CutCornerShape(topEnd = 20.dp, bottomStart = 20.dp),
+            color = Neon.panelSolid,
             tonalElevation = 0.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, Hack.panelBorder),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Neon.cyan.copy(alpha = 0.45f)),
             modifier = Modifier.fillMaxWidth(0.92f)
         ) {
             Column(
@@ -109,7 +109,11 @@ fun AppUpdateDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(50.dp),
-                        shape = RoundedCornerShape(2.dp)
+                        shape = androidx.compose.foundation.shape.CutCornerShape(topEnd = 10.dp, bottomStart = 10.dp),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Neon.cyan.copy(alpha = 0.5f)),
+                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
+                            contentColor = Neon.cyanSoft
+                        )
                     ) {
                         Text(
                             text = stringResource(com.amurcanov.tgwsproxy.R.string.later),
@@ -122,7 +126,7 @@ fun AppUpdateDialog(
                         modifier = Modifier
                             .weight(1f)
                             .height(50.dp),
-                        shape = RoundedCornerShape(2.dp)
+                        shape = androidx.compose.foundation.shape.CutCornerShape(topEnd = 10.dp, bottomStart = 10.dp)
                     ) {
                         Text(
                             text = actionLabel,

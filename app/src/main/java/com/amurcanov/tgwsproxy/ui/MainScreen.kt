@@ -9,7 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,17 +20,16 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -45,13 +44,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.amurcanov.tgwsproxy.AppReleaseInfo
 import com.amurcanov.tgwsproxy.BuildConfig
@@ -102,9 +110,9 @@ fun TunneljetApp(settingsStore: SettingsStore) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Hack.bgDeep)
+            .background(Neon.bgTop)
     ) {
-        HackBackdrop(Modifier.matchParentSize())
+        NeonBackdrop(Modifier.matchParentSize())
         MainScreen(settingsStore)
     }
 
@@ -156,9 +164,9 @@ private fun MainScreen(settingsStore: SettingsStore) {
         else -> stringResource(R.string.status_disconnected)
     }
     val statusColor = when {
-        online -> Hack.green
-        isRunning || isStarting -> Hack.amber
-        else -> Hack.textDim
+        online -> Neon.cyan
+        isRunning || isStarting -> Neon.amber
+        else -> Neon.text
     }
     val detailText = when {
         online -> stringResource(
@@ -176,7 +184,7 @@ private fun MainScreen(settingsStore: SettingsStore) {
         "https://t.me/proxy?server=${ProxyController.BIND_IP}&port=${ProxyController.PORT}&secret=dd$secretForUrl"
     }
 
-    val onToggle: () -> Unit = {
+    val onToggleRefresh: () -> Unit = {
         if (active) {
             isStarting = false
             ProxyController.stop(context)
@@ -191,165 +199,299 @@ private fun MainScreen(settingsStore: SettingsStore) {
         }
     }
 
+    NeonScreen(
+        versionName = versionName,
+        statusText = statusText,
+        statusColor = statusColor,
+        detailText = detailText,
+        hintText = stringResource(R.string.terminal_hint),
+        active = active,
+        busy = busy,
+        applyEnabled = isRunning,
+        onToggle = onToggleRefresh,
+        onApply = { applyProxyToTelegram(context, proxyUrl) },
+        onAbout = { showAbout = true },
+        onThanks = { openUrlInBrowser(context, FUNDING_URL) }
+    )
+
+    if (showAbout) {
+        AboutDialog(
+            onDismiss = { showAbout = false },
+            onOpenRepo = { openUrlInBrowser(context, REPO_URL) }
+        )
+    }
+}
+
+/**
+ * Чистое представление единственного экрана (вариант B — Neon Cyberpunk).
+ * Без побочных эффектов и обращений к сервису, поэтому его можно рендерить
+ * в @Preview и переиспользовать в тестах.
+ */
+@Composable
+internal fun NeonScreen(
+    versionName: String,
+    statusText: String,
+    statusColor: Color,
+    detailText: String,
+    hintText: String,
+    active: Boolean,
+    busy: Boolean,
+    applyEnabled: Boolean,
+    onToggle: () -> Unit,
+    onApply: () -> Unit,
+    onAbout: () -> Unit,
+    onThanks: () -> Unit
+) {
+    val panelShape = remember { CutCornerShape(topEnd = 22.dp, bottomStart = 22.dp) }
+    val primaryShape = remember { CutCornerShape(topEnd = 15.dp, bottomStart = 15.dp) }
+    val secondaryShape = remember { CutCornerShape(topEnd = 13.dp, bottomStart = 13.dp) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing)
-            .padding(horizontal = 18.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        // Верхняя строка: имя и версия
+        // Верхняя строка: глитч-логотип и версия
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            GlitchText(
                 text = "TUNNELJET",
-                style = MaterialTheme.typography.titleLarge,
-                color = Hack.green
+                color = Neon.cyan,
+                fontSize = 21.sp,
+                letterSpacing = 4.sp,
+                shadowOffset = 2.dp,
+                shadowAlpha = 0.65f
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(7.dp)
-                        .background(if (online) Hack.green else Hack.greenMuted)
+                        .size(8.dp)
+                        .graphicsLayer { rotationZ = 45f }
+                        .background(Neon.cyan)
                 )
-                Spacer(Modifier.width(7.dp))
+                Spacer(Modifier.width(9.dp))
                 Text(
                     text = "v$versionName",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Hack.textDim
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 12.sp,
+                        letterSpacing = 1.4.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = Neon.textDim
                 )
             }
         }
 
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(18.dp))
 
-        // Терминальное окно: главный статус и минимум информации
-        Column(
+        // Неоновая панель со срезанными углами и градиентной рамкой
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .background(Hack.panel.copy(alpha = 0.92f))
-                .border(1.dp, Hack.panelBorder)
+                .clip(panelShape)
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Neon.cyan,
+                            Neon.cyan.copy(alpha = 0.25f),
+                            Neon.violet.copy(alpha = 0.55f),
+                            Neon.magenta
+                        )
+                    )
+                )
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Hack.panelHeader)
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "root@tunneljet:~#",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Hack.greenDim
-                )
-                Text(
-                    text = "${ProxyController.BIND_IP}:${ProxyController.PORT}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Hack.textDim
-                )
-            }
-            HorizontalDivider(color = Hack.panelBorder, thickness = 1.dp)
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.Start
+                    .fillMaxSize()
+                    .padding(1.dp)
+                    .clip(panelShape)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xFF0A0D26).copy(alpha = 0.97f),
+                                Color(0xFF050612).copy(alpha = 0.98f)
+                            )
+                        )
+                    )
             ) {
-                Text(
-                    text = "$ ./tunneljet --status",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Hack.textDim
-                )
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.displayMedium,
-                    color = statusColor,
-                    maxLines = 1
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(38.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Neon.cyan.copy(alpha = 0.10f),
+                                    Neon.magenta.copy(alpha = 0.06f)
+                                )
+                            )
+                        )
+                        .padding(horizontal = 18.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
-                        text = "> ",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Hack.greenDim
+                        text = "root@tunneljet:~#",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontSize = 12.sp,
+                            letterSpacing = 1.1.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = Neon.cyan
                     )
                     Text(
-                        text = detailText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Hack.greenBright.copy(alpha = 0.85f),
-                        modifier = Modifier.weight(1f)
+                        text = "${ProxyController.BIND_IP}:${ProxyController.PORT}",
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 11.sp,
+                            letterSpacing = 0.8.sp
+                        ),
+                        color = Neon.textDim
                     )
-                    BlinkingCursor()
                 }
-                Spacer(Modifier.height(18.dp))
-                HorizontalDivider(color = Hack.panelBorder.copy(alpha = 0.6f))
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = stringResource(R.string.terminal_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Hack.textDim
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(Neon.cyan.copy(alpha = 0.22f))
                 )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = 22.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Text(
+                        text = "$ ./tunneljet --status",
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 13.sp,
+                            letterSpacing = 0.5.sp
+                        ),
+                        color = Neon.textDim2
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    GlitchText(
+                        text = statusText,
+                        color = statusColor,
+                        fontSize = 36.sp,
+                        letterSpacing = 2.6.sp,
+                        shadowOffset = 2.5.dp,
+                        shadowAlpha = 0.62f
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "> ",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = Neon.magenta
+                        )
+                        Text(
+                            text = detailText,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                            color = Neon.text,
+                            modifier = Modifier.weight(1f)
+                        )
+                        BlinkingCursor()
+                    }
+                    Spacer(Modifier.height(22.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Neon.magenta.copy(alpha = 0.65f),
+                                        Neon.cyan.copy(alpha = 0.55f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = hintText,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                        color = Neon.hint
+                    )
+                }
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(18.dp))
 
-        // Главная кнопка: запуск/остановка
-        Button(
-            onClick = onToggle,
+        // Главная кнопка: неоновый градиент маджента → фиолетовый, срезанные углы
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp),
-            shape = RoundedCornerShape(2.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (active) Hack.panel else Hack.green,
-                contentColor = if (active) Hack.red else Hack.bgDeep,
-                disabledContainerColor = Hack.panel,
-                disabledContentColor = Hack.textDim
-            ),
-            border = BorderStroke(1.dp, if (active) Hack.red else Hack.green),
-            contentPadding = PaddingValues(horizontal = 16.dp)
-        ) {
-            if (busy) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    strokeWidth = 2.dp,
-                    color = Hack.amber
+                .height(60.dp)
+                .clip(primaryShape)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(Neon.magenta, Color(0xFFA347FF), Color(0xFF6E6BFF))
+                    )
                 )
-                Spacer(Modifier.width(10.dp))
+                .clickable(role = Role.Button, onClick = onToggle),
+            contentAlignment = Alignment.Center
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                if (busy) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                        color = Neon.btnText
+                    )
+                    Spacer(Modifier.width(10.dp))
+                }
+                Text(
+                    text = stringResource(if (active) R.string.action_stop else R.string.action_start),
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 16.sp,
+                        letterSpacing = 1.8.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = NeonDisplay
+                    ),
+                    color = Neon.btnText
+                )
             }
-            Text(
-                text = stringResource(if (active) R.string.action_stop else R.string.action_start),
-                style = MaterialTheme.typography.labelLarge
-            )
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(11.dp))
 
-        // Применить прокси в Telegram
+        // «Применить в Telegram»: тёмная кнопка с неоновой циановой рамкой
         OutlinedButton(
-            onClick = { applyProxyToTelegram(context, proxyUrl) },
-            enabled = isRunning,
+            onClick = onApply,
+            enabled = applyEnabled,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            shape = RoundedCornerShape(2.dp),
-            border = BorderStroke(1.dp, if (isRunning) Hack.green else Hack.panelBorder),
+            shape = secondaryShape,
+            border = BorderStroke(1.dp, if (applyEnabled) Neon.cyan else Neon.cyan.copy(alpha = 0.28f)),
             colors = ButtonDefaults.outlinedButtonColors(
-                contentColor = Hack.greenBright,
-                disabledContentColor = Hack.textDim.copy(alpha = 0.55f)
-            )
+                containerColor = Neon.secondaryBg,
+                contentColor = Neon.cyanSoft,
+                disabledContainerColor = Neon.secondaryBg.copy(alpha = 0.65f),
+                disabledContentColor = Color(0xFF6C7DB5)
+            ),
+            contentPadding = PaddingValues(horizontal = 14.dp)
         ) {
             Text(
                 text = stringResource(R.string.apply_in_telegram),
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 14.sp,
+                    letterSpacing = 1.6.sp,
+                    fontWeight = FontWeight.Black,
+                    fontFamily = NeonDisplay
+                )
             )
         }
 
@@ -360,27 +502,77 @@ private fun MainScreen(settingsStore: SettingsStore) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            TextButton(onClick = { showAbout = true }) {
+            TextButton(onClick = onAbout) {
                 Text(
                     text = stringResource(R.string.about),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Hack.greenDim
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 12.sp,
+                        letterSpacing = 1.8.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = Neon.textDim
                 )
             }
-            TextButton(onClick = { openUrlInBrowser(context, FUNDING_URL) }) {
+            TextButton(onClick = onThanks) {
                 Text(
                     text = stringResource(R.string.thanks) + " ♥",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Hack.greenDim
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 12.sp,
+                        letterSpacing = 1.8.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = Neon.textDim
                 )
             }
         }
     }
+}
 
-    if (showAbout) {
-        AboutDialog(
-            onDismiss = { showAbout = false },
-            onOpenRepo = { openUrlInBrowser(context, REPO_URL) }
+/**
+ * Текст с RGB-расслоением: два цветных слоя со сдвигом (маджента/фиолетовый)
+ * под основным. Используется для логотипа и крупного статуса.
+ */
+@Composable
+private fun GlitchText(
+    text: String,
+    color: Color,
+    fontSize: TextUnit,
+    modifier: Modifier = Modifier,
+    letterSpacing: TextUnit = 2.5.sp,
+    fontFamily: FontFamily = NeonDisplay,
+    fontWeight: FontWeight = FontWeight.Black,
+    shadowOffset: Dp = 2.5.dp,
+    shadowAlpha: Float = 0.65f
+) {
+    val style = TextStyle(
+        fontFamily = fontFamily,
+        fontWeight = fontWeight,
+        fontSize = fontSize,
+        letterSpacing = letterSpacing
+    )
+    Box(modifier = modifier) {
+        Text(
+            text = text,
+            style = style,
+            color = Neon.magenta.copy(alpha = shadowAlpha),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.offset(x = shadowOffset, y = 0.dp)
+        )
+        Text(
+            text = text,
+            style = style,
+            color = Neon.violet.copy(alpha = shadowAlpha),
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.offset(x = -shadowOffset, y = 0.dp)
+        )
+        Text(
+            text = text,
+            style = style,
+            color = color,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
@@ -399,58 +591,108 @@ private fun BlinkingCursor() {
     )
     Box(
         modifier = Modifier
-            .width(9.dp)
-            .height(17.dp)
+            .width(10.dp)
+            .height(18.dp)
             .alpha(cursorAlpha)
-            .background(Hack.green)
+            .background(Neon.cyan)
     )
 }
 
-/** Фон: сетка, бегущая полоса развёртки и лёгкие CRT-строчки. */
+/**
+ * Статичный неоновый фон в стиле варианта B: глубокий сине-чёрный градиент,
+ * цветные радиальные засветки, перспективная неоновая сетка-пол и слабые
+ * CRT-строчки. Никаких постоянных анимаций — не тратит батарею.
+ */
 @Composable
-private fun HackBackdrop(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "backdrop")
-    val scan by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 6500, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "scan"
-    )
+internal fun NeonBackdrop(modifier: Modifier = Modifier) {
     Canvas(
         modifier = modifier.background(
-            Brush.verticalGradient(listOf(Hack.bgDeep, Hack.bg, Hack.bgDeep))
+            Brush.verticalGradient(listOf(Neon.bgTop, Neon.bgMid, Neon.bgBottom))
         )
     ) {
-        val gridStep = 26.dp.toPx()
-        val gridColor = Hack.grid.copy(alpha = 0.35f)
-        var gx = 0f
-        while (gx <= size.width) {
-            drawLine(gridColor, Offset(gx, 0f), Offset(gx, size.height), strokeWidth = 1f)
-            gx += gridStep
-        }
-        var gy = 0f
-        while (gy <= size.height) {
-            drawLine(gridColor, Offset(0f, gy), Offset(size.width, gy), strokeWidth = 1f)
-            gy += gridStep
-        }
-        val band = 90.dp.toPx()
-        val sy = size.height * scan
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(Color.Transparent, Hack.green.copy(alpha = 0.05f), Color.Transparent),
-                startY = sy - band,
-                endY = sy + band
+        // Радиальные неоновые засветки
+        val magentaCenter = Offset(size.width * -0.05f, size.height * -0.02f)
+        val magentaRadius = size.width * 0.78f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Neon.magenta.copy(alpha = 0.20f), Color.Transparent),
+                center = magentaCenter,
+                radius = magentaRadius
             ),
-            topLeft = Offset(0f, sy - band),
-            size = Size(size.width, band * 2f)
+            radius = magentaRadius,
+            center = magentaCenter
         )
+        val cyanCenter = Offset(size.width * 0.98f, size.height * 0.20f)
+        val cyanRadius = size.width * 0.62f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Neon.cyan.copy(alpha = 0.16f), Color.Transparent),
+                center = cyanCenter,
+                radius = cyanRadius
+            ),
+            radius = cyanRadius,
+            center = cyanCenter
+        )
+        val violetCenter = Offset(size.width * 0.5f, size.height * 1.04f)
+        val violetRadius = size.width * 0.95f
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(Neon.violet.copy(alpha = 0.30f), Color.Transparent),
+                center = violetCenter,
+                radius = violetRadius
+            ),
+            radius = violetRadius,
+            center = violetCenter
+        )
+
+        // Перспективная неоновая сетка-пол
+        val horizonY = size.height * 0.70f
+        val bottomY = size.height
+        val vanishX = size.width / 2f
+        val stroke = 1.dp.toPx()
+
+        for (i in 1..12) {
+            val t = i / 12f
+            val y = horizonY + (bottomY - horizonY) * (t * t)
+            val alpha = 0.04f + 0.18f * t
+            drawLine(
+                color = Neon.magenta.copy(alpha = alpha),
+                start = Offset(0f, y),
+                end = Offset(size.width, y),
+                strokeWidth = stroke
+            )
+        }
+        val columns = 16
+        for (k in -columns..columns) {
+            val xBottom = vanishX + k * (size.width / 6.0f)
+            val xTop = vanishX + k * (size.width / 42.0f)
+            val start = Offset(xTop, horizonY)
+            val end = Offset(xBottom, bottomY)
+            drawLine(
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        Neon.cyan.copy(alpha = 0f),
+                        Neon.cyan.copy(alpha = 0.20f)
+                    ),
+                    start = start,
+                    end = end
+                ),
+                start = start,
+                end = end,
+                strokeWidth = stroke
+            )
+        }
+
+        // Лёгкие статичные CRT-строчки
         val lineStep = 4.dp.toPx()
         var ly = 0f
         while (ly <= size.height) {
-            drawLine(Color.Black.copy(alpha = 0.16f), Offset(0f, ly), Offset(size.width, ly), strokeWidth = 1f)
+            drawLine(
+                color = Color.Black.copy(alpha = 0.13f),
+                start = Offset(0f, ly),
+                end = Offset(size.width, ly),
+                strokeWidth = 1f
+            )
             ly += lineStep
         }
     }
@@ -460,21 +702,26 @@ private fun HackBackdrop(modifier: Modifier = Modifier) {
 private fun AboutDialog(onDismiss: () -> Unit, onOpenRepo: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Hack.panel,
-        shape = RoundedCornerShape(2.dp),
-        titleContentColor = Hack.green,
-        textContentColor = Hack.greenBright,
+        containerColor = Neon.panelSolid,
+        shape = CutCornerShape(topEnd = 20.dp, bottomStart = 20.dp),
+        titleContentColor = Neon.cyan,
+        textContentColor = Neon.text,
         title = {
             Column {
                 Text(
                     text = stringResource(R.string.about_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = Hack.green
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = NeonDisplay,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 20.sp,
+                        letterSpacing = 3.sp
+                    ),
+                    color = Neon.cyan
                 )
                 Text(
                     text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Hack.textDim
+                    color = Neon.textDim
                 )
             }
         },
@@ -483,12 +730,12 @@ private fun AboutDialog(onDismiss: () -> Unit, onOpenRepo: () -> Unit) {
                 Text(
                     text = stringResource(R.string.about_text),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Hack.greenBright
+                    color = Neon.text
                 )
                 Text(
                     text = stringResource(R.string.about_credits),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Hack.textDim
+                    color = Neon.textDim
                 )
             }
         },
@@ -497,7 +744,7 @@ private fun AboutDialog(onDismiss: () -> Unit, onOpenRepo: () -> Unit) {
                 Text(
                     text = stringResource(R.string.close),
                     style = MaterialTheme.typography.labelMedium,
-                    color = Hack.green
+                    color = Neon.cyan
                 )
             }
         },
@@ -506,9 +753,85 @@ private fun AboutDialog(onDismiss: () -> Unit, onOpenRepo: () -> Unit) {
                 Text(
                     text = "GITHUB",
                     style = MaterialTheme.typography.labelMedium,
-                    color = Hack.greenDim
+                    color = Neon.textDim2
                 )
             }
         }
     )
+}
+
+// ---------------------------------------------------------------------------
+// @Preview для визуальной проверки без устройства (android preview render)
+// ---------------------------------------------------------------------------
+
+@Preview(name = "Neon Offline", widthDp = 360, heightDp = 800, showBackground = true)
+@Composable
+private fun PreviewNeonOffline() {
+    TunneljetTheme {
+        Box(modifier = Modifier.fillMaxSize().background(Neon.bgTop)) {
+            NeonBackdrop(Modifier.matchParentSize())
+            NeonScreen(
+                versionName = "1.1.0",
+                statusText = "OFFLINE",
+                statusColor = Neon.text,
+                detailText = "tunnel is down · awaiting command",
+                hintText = "tip: start proxy, then tap Apply in Telegram",
+                active = false,
+                busy = false,
+                applyEnabled = false,
+                onToggle = {},
+                onApply = {},
+                onAbout = {},
+                onThanks = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "Neon Online", widthDp = 360, heightDp = 800, showBackground = true)
+@Composable
+private fun PreviewNeonOnline() {
+    TunneljetTheme {
+        Box(modifier = Modifier.fillMaxSize().background(Neon.bgTop)) {
+            NeonBackdrop(Modifier.matchParentSize())
+            NeonScreen(
+                versionName = "1.1.0",
+                statusText = "ONLINE",
+                statusColor = Neon.cyan,
+                detailText = "secure tunnel · 127.0.0.1:1443",
+                hintText = "tip: start proxy, then tap Apply in Telegram",
+                active = true,
+                busy = false,
+                applyEnabled = true,
+                onToggle = {},
+                onApply = {},
+                onAbout = {},
+                onThanks = {}
+            )
+        }
+    }
+}
+
+@Preview(name = "Neon Linking", widthDp = 360, heightDp = 800, showBackground = true)
+@Composable
+private fun PreviewNeonLinking() {
+    TunneljetTheme {
+        Box(modifier = Modifier.fillMaxSize().background(Neon.bgTop)) {
+            NeonBackdrop(Modifier.matchParentSize())
+            NeonScreen(
+                versionName = "1.1.0",
+                statusText = "LINKING",
+                statusColor = Neon.amber,
+                detailText = "establishing secure route…",
+                hintText = "tip: start proxy, then tap Apply in Telegram",
+                active = true,
+                busy = true,
+                applyEnabled = false,
+                onToggle = {},
+                onApply = {},
+                onAbout = {},
+                onThanks = {}
+            )
+        }
+    }
 }

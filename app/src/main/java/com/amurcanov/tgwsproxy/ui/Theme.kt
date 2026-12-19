@@ -17,71 +17,78 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 
 /**
- * Палитра «CRT-терминал»: фосфорно-зелёный на почти чёрном.
- * Используется шрифт Monospace из системы — ничего не нужно бандлить.
+ * Палитра «Neon Cyberpunk» (вариант B из design/mockups/variant-b-neon.png):
+ * глубокий сине-чёрный фон, неоновый циан + маджента + фиолетовый,
+ * срезанные углы, глитч-заголовки. Текстовые цвета проверены на контраст >= 4.5:1.
  */
-object Hack {
-    val bgDeep = Color(0xFF010503)
-    val bg = Color(0xFF030805)
-    val panel = Color(0xFF06110A)
-    val panelHeader = Color(0xFF0A1B10)
-    val panelBorder = Color(0xFF1D5631)
-    val grid = Color(0xFF0D3A1F)
-    val green = Color(0xFF3CFF72)
-    val greenBright = Color(0xFFC4FFD4)
-    val greenDim = Color(0xFF1F9B4A)
-    val greenMuted = Color(0xFF14602F)
-    val textDim = Color(0xFF4C9E6C)
+object Neon {
+    val bgTop = Color(0xFF050510)
+    val bgMid = Color(0xFF070818)
+    val bgBottom = Color(0xFF04040C)
+    val panelSolid = Color(0xFF070A1E)
+    val panelBorder = Color(0xFF1A2550)
+
+    val cyan = Color(0xFF00F0FF)
+    val cyanSoft = Color(0xFF7FF6FF)
+    val cyanText = Color(0xFFC9FBFF)
+    val magenta = Color(0xFFFF2BD6)
+    val violet = Color(0xFF7B5CFF)
+
+    val text = Color(0xFFE6F7FF)
+    val textDim = Color(0xFF8CA0E8)
+    val textDim2 = Color(0xFF9FB0F0)
+    val hint = Color(0xFF9FB0F0)
+
     val amber = Color(0xFFFFC857)
-    val red = Color(0xFFFF5C5C)
+    val danger = Color(0xFFFF5C7A)
+    val dangerSoft = Color(0xFFFF9AB6)
+
+    val btnText = Color(0xFF070414)
+    val secondaryBg = Color(0xD1060A1E)
 }
 
-val HackMono: FontFamily = FontFamily.Monospace
+val NeonMono: FontFamily = FontFamily.Monospace
+val NeonDisplay: FontFamily = FontFamily.SansSerif
 
-val HackTypography = Typography(
-    displayLarge = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 50.sp, letterSpacing = 4.sp),
-    displayMedium = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = 4.sp),
-    displaySmall = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = 3.sp),
-    headlineMedium = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = 2.sp),
-    headlineSmall = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = 1.5.sp),
-    titleLarge = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = 2.sp),
-    titleMedium = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 1.6.sp),
-    titleSmall = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 1.2.sp),
-    bodyLarge = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 0.4.sp),
-    bodyMedium = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = 0.3.sp),
-    bodySmall = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Normal, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
-    labelLarge = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 1.8.sp),
-    labelMedium = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 1.4.sp),
-    labelSmall = TextStyle(fontFamily = HackMono, fontWeight = FontWeight.Bold, fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 1.2.sp),
+val NeonTypography = Typography(
+    titleLarge = TextStyle(fontFamily = NeonDisplay, fontWeight = FontWeight.Black, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = 2.sp),
+    titleMedium = TextStyle(fontFamily = NeonMono, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 22.sp, letterSpacing = 1.2.sp),
+    titleSmall = TextStyle(fontFamily = NeonMono, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 1.sp),
+    bodyLarge = TextStyle(fontFamily = NeonMono, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp, letterSpacing = 0.3.sp),
+    bodyMedium = TextStyle(fontFamily = NeonMono, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = 0.25.sp),
+    bodySmall = TextStyle(fontFamily = NeonMono, fontWeight = FontWeight.Normal, fontSize = 11.5.sp, lineHeight = 16.sp, letterSpacing = 0.3.sp),
+    labelLarge = TextStyle(fontFamily = NeonDisplay, fontWeight = FontWeight.Black, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = 1.8.sp),
+    labelMedium = TextStyle(fontFamily = NeonMono, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 1.2.sp),
+    labelSmall = TextStyle(fontFamily = NeonMono, fontWeight = FontWeight.Bold, fontSize = 10.5.sp, lineHeight = 14.sp, letterSpacing = 1.sp),
 )
 
-private val HackerColorScheme = darkColorScheme(
-    primary = Hack.green,
-    onPrimary = Color(0xFF001A08),
-    primaryContainer = Color(0xFF0C3A1E),
-    onPrimaryContainer = Hack.greenBright,
-    secondary = Hack.greenDim,
-    onSecondary = Color(0xFF001A08),
-    secondaryContainer = Color(0xFF0A2414),
-    onSecondaryContainer = Hack.greenBright,
-    tertiary = Hack.amber,
-    onTertiary = Color(0xFF1F1400),
-    background = Hack.bg,
-    onBackground = Hack.green,
-    surface = Hack.panel,
-    onSurface = Hack.greenBright,
-    surfaceVariant = Color(0xFF0A1F13),
-    onSurfaceVariant = Hack.textDim,
-    outline = Hack.greenDim,
-    outlineVariant = Hack.panelBorder,
-    error = Hack.red,
-    onError = Color(0xFF2A0000),
-    errorContainer = Color(0xFF3A0A0A),
-    onErrorContainer = Color(0xFFFFD4D4),
-    inverseSurface = Hack.green,
-    inverseOnSurface = Hack.bgDeep,
-    inversePrimary = Hack.greenDim,
-    surfaceTint = Hack.green,
+private val NeonColorScheme = darkColorScheme(
+    primary = Neon.cyan,
+    onPrimary = Neon.btnText,
+    primaryContainer = Color(0xFF0C2340),
+    onPrimaryContainer = Neon.cyanText,
+    secondary = Neon.magenta,
+    onSecondary = Color(0xFF1A0416),
+    secondaryContainer = Color(0xFF2A0A2A),
+    onSecondaryContainer = Color(0xFFFFD6F6),
+    tertiary = Neon.violet,
+    onTertiary = Color(0xFFF0EBFF),
+    background = Neon.bgTop,
+    onBackground = Neon.text,
+    surface = Neon.panelSolid,
+    onSurface = Neon.text,
+    surfaceVariant = Color(0xFF0B1030),
+    onSurfaceVariant = Neon.textDim,
+    outline = Color(0xFF2E6F9E),
+    outlineVariant = Neon.panelBorder,
+    error = Neon.danger,
+    onError = Color(0xFF2A0510),
+    errorContainer = Color(0xFF3A0A1C),
+    onErrorContainer = Color(0xFFFFD6DF),
+    inverseSurface = Neon.cyan,
+    inverseOnSurface = Neon.bgTop,
+    inversePrimary = Color(0xFF006B78),
+    surfaceTint = Neon.cyan,
 )
 
 @Composable
@@ -110,8 +117,8 @@ fun TunneljetTheme(content: @Composable () -> Unit) {
         }
     }
     MaterialTheme(
-        colorScheme = HackerColorScheme,
-        typography = HackTypography,
+        colorScheme = NeonColorScheme,
+        typography = NeonTypography,
         content = content
     )
 }
