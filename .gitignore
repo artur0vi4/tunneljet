@@ -20,6 +20,7 @@ captures/
 # (app/src/main/jniLibs/ сознательно НЕ игнорируется.)
 
 # Локальная конфигурация и секреты — НЕ коммитить
+Архив/
 local.properties
 *.jks
 *.keystore
