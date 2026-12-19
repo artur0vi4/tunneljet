@@ -111,7 +111,12 @@ pub static BUFFER_SIZE: AtomicI32 = AtomicI32::new(256 * 1024);
 pub static POOL_SIZE: AtomicI32 = AtomicI32::new(DEFAULT_POOL_SZ);
 pub static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
 // proxy/config.py::ProxyConfig — мобильные эквиваленты
-pub static DISABLE_SECURE: AtomicBool = AtomicBool::new(true);
+// v1.1.0: TLS включён по умолчанию (как в оригинале Flowseal, disable_secure=False).
+// Раньше здесь стояло true, а Android-обвязка нигде не вызывала SetDisableSecure(0):
+// CF-proxy, CF-worker и прямой WS в serve_core молча ходили на порт 80 без TLS,
+// поэтому проверка сертификатов (webpki-roots) и TLS->HTTP fallback не работали.
+// Отключить TLS можно явно через SetDisableSecure(1) (--no-secure).
+pub static DISABLE_SECURE: AtomicBool = AtomicBool::new(false);
 pub static FORCE_TEST_DC: AtomicBool = AtomicBool::new(false);
 pub static PROXY_PROTOCOL: AtomicBool = AtomicBool::new(false);
 
@@ -159,8 +164,12 @@ pub static CFPROXY_429: Lazy<RwLock<HashMap<String, Cfproxy429State>>> =
 pub static CFPROXY_FAIL: Lazy<RwLock<HashMap<String, Instant>>> =
     Lazy::new(|| RwLock::new(HashMap::new()));
 
-pub const CFPROXY_DOMAINS_URL: &str =
-    "https://raw.githubusercontent.com/artur0vi4/tunneljet/main/.github/cfproxy-domains.txt";
+// v1.1.0: список CF-доменов берём сначала из апстрима Flowseal (там ротация
+// появляется первой), запасной источник — собственная копия в репозитории форка.
+pub const CFPROXY_DOMAINS_URLS: [&str; 2] = [
+    "https://raw.githubusercontent.com/Flowseal/tg-ws-proxy/main/.github/cfproxy-domains.txt",
+    "https://raw.githubusercontent.com/artur0vi4/tunneljet/main/.github/cfproxy-domains.txt",
+];
 
 // MTProto proxy secret
 pub static PROXY_SECRET: Lazy<RwLock<String>> =

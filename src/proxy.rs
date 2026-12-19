@@ -203,10 +203,9 @@ impl WsPool {
                     });
                     continue;
                 }
-                let alive = tokio::time::timeout(WS_CONTROL_TIMEOUT, entry.ws.send_ping())
-                    .await
-                    .map(|r| r.is_ok())
-                    .unwrap_or(false);
+                // v1.1.0: настоящая проверка PING->PONG (send_ping лишь писал
+                // кадр в сокет и не замечал полумёртвое соединение).
+                let alive = entry.ws.ping_alive(WS_CONTROL_TIMEOUT).await;
                 if !alive {
                     tokio::spawn(async move {
                         entry.ws.close().await;
@@ -609,10 +608,7 @@ impl CfWorkerPool {
                 });
                 continue;
             }
-            let alive = tokio::time::timeout(WS_CONTROL_TIMEOUT, e.ws.send_ping())
-                .await
-                .map(|r| r.is_ok())
-                .unwrap_or(false);
+            let alive = e.ws.ping_alive(WS_CONTROL_TIMEOUT).await;
             if !alive {
                 tokio::spawn(async move {
                     e.ws.close().await;
@@ -2170,20 +2166,36 @@ async fn serve_core<R, W>(
         .get(&dc_key)
         .map(|until| now < *until)
         .unwrap_or(false);
-    // v1.0.6: для прямого WSS используем адреса веб-релеев (WSS_RELAY_IPS),
-    // а не классические MTProto-IP: веб-релей на них не отвечает (проверено
-    // 2026-12-03: HTTP 101 на адресах релеев, таймаут на старых MTProto-IP).
-    let pool_ip = if !target.is_empty() {
-        target.clone()
+    // v1.1.0: прямой WSS идёт на адреса официальных веб-релеев (WSS_RELAY_IPS),
+    // а не на классические MTProto-IP. Кулдаун считается по конкретному IP:
+    // если основной релей отдыхает, берём запасной, а не сразу запасной транспорт.
+    let relay_targets = if target.is_empty() {
+        ws_relay_targets(dc)
     } else {
-        ws_relay_targets(dc).first().cloned().unwrap_or_default()
+        vec![target.clone()]
     };
-    let ip_cooldown_active = {
-        let map = IP_FAIL_UNTIL.read();
-        let on_cooldown = |ip: &String| {
-            !ip.is_empty() && map.get(ip).map(|until| now < *until).unwrap_or(false)
-        };
-        on_cooldown(&target) || on_cooldown(&pool_ip)
+    let relay_on_cooldown = |ip: &String| -> bool {
+        !ip.is_empty()
+            && IP_FAIL_UNTIL
+                .read()
+                .get(ip)
+                .map(|until| now < *until)
+                .unwrap_or(false)
+    };
+    // Первый «свежий» адрес релея: он же используется для пула (warmup/refill/hit).
+    let pool_ip = relay_targets
+        .iter()
+        .find(|ip| !relay_on_cooldown(ip))
+        .cloned()
+        .unwrap_or_else(|| relay_targets.first().cloned().unwrap_or_default());
+    let all_relays_cooled = !relay_targets.is_empty()
+        && relay_targets.iter().all(|ip| relay_on_cooldown(ip));
+    let ip_cooldown_active = if relay_targets.is_empty() {
+        false
+    } else if dc_configured {
+        relay_on_cooldown(&relay_targets[0])
+    } else {
+        all_relays_cooled
     };
     let is_any_cf_fallback =
         CFPROXY_ENABLED.load(Ordering::Relaxed) || !CF_WORKER_DOMAINS.read().is_empty();
@@ -2209,12 +2221,12 @@ async fn serve_core<R, W>(
             if pooled_ws.is_none() {
                 linfo!(
                     "[{}] DC{}{} WS connect to {} was timed out -> fallback",
-                    label, dc, m_tag, target
+                    label, dc, m_tag, pool_ip
                 );
             } else {
                 linfo!(
                     "[{}] DC{}{} WS connect to {} was timed out, but pool hit -> using WS",
-                    label, dc, m_tag, target
+                    label, dc, m_tag, pool_ip
                 );
                 use_pooled_direct = true;
             }
@@ -2258,7 +2270,7 @@ async fn serve_core<R, W>(
     let mut ws_opt = pooled_ws;
     let mut ws_failed_redirect = false;
     let mut ws_timed_out = false;
-    let mut timed_out_ip: Option<String> = None;
+    let mut timed_out_ips: Vec<String> = Vec::new();
     let mut all_redirects = true;
 
     if ws_opt.is_none() && !is_test_dc {
@@ -2272,13 +2284,23 @@ async fn serve_core<R, W>(
     }
 
     if ws_opt.is_none() {
-        // v1.0.6: сначала зашитые адреса веб-релеев (WSS_RELAY_IPS), затем
-        // имя через DNS/DoH. Таймаут одного адреса не убивает попытку —
-        // пробуем следующий (лимит: ws_timeout на адрес).
+        // v1.1.0: сначала свежие адреса релеев (основной, затем запасные),
+        // в конце — DNS/DoH-фолбэк по имени. Адреса в кулдауне пропускаем;
+        // если в кулдауне все (CF выключен) — пробуем первый, чтобы не остаться
+        // совсем без маршрута. Таймаут обрывает перебор (см. ниже): раньше
+        // последовательный перебор 2 IP + DNS на 2 домена давал до ~30с до
+        // fallback на каждом новом соединении.
         let mut ws_ips: Vec<String> = if !target.is_empty() {
             vec![target.clone()]
         } else {
-            let mut v = ws_relay_targets(dc);
+            let mut v: Vec<String> = relay_targets
+                .iter()
+                .filter(|ip| !relay_on_cooldown(ip))
+                .cloned()
+                .collect();
+            if v.is_empty() {
+                v = relay_targets.clone();
+            }
             v.push(String::new());
             v
         };
@@ -2324,12 +2346,18 @@ async fn serve_core<R, W>(
                     Err(WsError::Timeout) => {
                         STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
                         ws_timed_out = true;
-                        timed_out_ip = Some(ip.clone());
+                        if !ip.is_empty() {
+                            timed_out_ips.push(ip.clone());
+                        }
                         lwarn!(
                             "[{}] DC{}{} WS connect timed out via {}",
                             label, dc, m_tag, shown
                         );
-                        continue;
+                        // Таймаут — самый дорогой сбой: не перебираем остальные
+                        // адреса/домены последовательно, а сразу уходим в fallback.
+                        // Адрес релея уходит в кулдаун, и следующее соединение
+                        // возьмёт запасной IP (см. pool_ip/ws_ips выше).
+                        break 'direct;
                     }
                     Err(exc) => {
                         STATS.ws_errors.fetch_add(1, Ordering::Relaxed);
@@ -2350,18 +2378,29 @@ async fn serve_core<R, W>(
     // WS failed -> fallback (порт оригинала 1-в-1).
     if ws_opt.is_none() {
         if ws_timed_out {
-            let cool_ip = timed_out_ip.clone().unwrap_or_default();
-            if !cool_ip.is_empty() {
-                IP_FAIL_UNTIL
-                    .write()
-                    .insert(cool_ip.clone(), now + IP_FAIL_COOLDOWN);
+            // v1.1.0: в кулдаун кладём ВСЕ таймаутнувшие адреса (раньше хранился
+            // только последний, и DNS-фолбэк с пустой строкой обнулял запись —
+            // IP_FAIL_UNTIL не заполнялся вовсе). Непустые адреса релеев.
+            let until = now_monotonic() + IP_FAIL_COOLDOWN;
+            {
+                let mut map = IP_FAIL_UNTIL.write();
+                for ip in &timed_out_ips {
+                    if !ip.is_empty() {
+                        map.insert(ip.clone(), until);
+                    }
+                }
             }
+            let shown_cool = if timed_out_ips.is_empty() {
+                "-".to_string()
+            } else {
+                timed_out_ips.join(", ")
+            };
             linfo!(
                 "[{}] DC{}{} WS connect to {} timed out, cooldown for {}s",
                 label,
                 dc,
                 m_tag,
-                timed_out_ip.as_deref().unwrap_or("-"),
+                shown_cool,
                 IP_FAIL_COOLDOWN as i64
             );
         }
@@ -2438,8 +2477,10 @@ async fn serve_core<R, W>(
         DC_FAIL_UNTIL.write().insert(dc_key, now + DC_FAIL_COOLDOWN);
 
         lwarn!(" direct retry fresh ws DC{}{}", dc, m_tag);
+        // v1.1.0: retry тоже через свежий адрес релея (pool_ip), а не через
+        // пустой target (тот уходил в DNS/DoH вместо WSS-релея).
         let (retry_ws, retry_failed_redirect, retry_all_redirects) =
-            connect_direct_ws(&target, &domains, ws_timeout, ws_path).await;
+            connect_direct_ws(&pool_ip, &domains, ws_timeout, ws_path).await;
         match retry_ws {
             None => {
                 if retry_failed_redirect && retry_all_redirects {

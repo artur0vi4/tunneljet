@@ -395,68 +395,71 @@ pub async fn try_refresh_cfproxy_domains() -> bool {
             .map(|_| rng.gen_range(b'a'..=b'z') as char)
             .collect()
     };
-    let url = format!("{}?{}", CFPROXY_DOMAINS_URL, nonce);
-    let resp = match client
-        .get(&url)
-        .header("User-Agent", "tg-ws-proxy")
-        .send()
-        .await
-    {
-        Ok(r) => r,
-        Err(e) => {
-            ldebug!(" CF: GitHub недоступен: {}", e);
-            return false;
-        }
-    };
-    if resp.status().as_u16() != 200 {
-        ldebug!(" CF: GitHub вернул {}", resp.status().as_u16());
-        return false;
-    }
-    let body = match resp.text().await {
-        Ok(b) => b,
-        Err(e) => {
-            ldebug!(" CF: список доменов прочитать не удалось: {}", e);
-            return false;
-        }
-    };
-
-    let mut fetched_raw = Vec::new();
-    for line in body.lines() {
-        let line = line.trim();
-        if line.is_empty() || line.starts_with('#') {
+    // v1.1.0: перебираем источники по очереди (Flowseal -> копия форка).
+    for base_url in CFPROXY_DOMAINS_URLS {
+        let url = format!("{}?{}", base_url, nonce);
+        let resp = match client
+            .get(&url)
+            .header("User-Agent", "tg-ws-proxy")
+            .send()
+            .await
+        {
+            Ok(r) => r,
+            Err(e) => {
+                ldebug!(" CF: источник {} недоступен: {}", base_url, e);
+                continue;
+            }
+        };
+        if resp.status().as_u16() != 200 {
+            ldebug!(" CF: источник {} вернул {}", base_url, resp.status().as_u16());
             continue;
         }
-        fetched_raw.push(line.to_string());
-    }
-
-    // Валидация пула как в оригинале: минимум CFPROXY_MIN_VALID_DOMAINS
-    // валидных доменов, иначе игнорируем payload и остаёмся на текущем пуле.
-    let decoded: Vec<String> = fetched_raw.iter().map(|d| normalize_cf_domain(d)).collect();
-    let pool = normalize_domain_pool(&decoded);
-    if pool.len() >= CFPROXY_MIN_VALID_DOMAINS {
-        let merged = merge_cfproxy_domains(&[pool.clone(), default_cfproxy_domains()]);
-        {
-            let mut cfg = CFPROXY.write();
-            if !cfg.user_domain.is_empty() {
-                return true;
+        let body = match resp.text().await {
+            Ok(b) => b,
+            Err(e) => {
+                ldebug!(" CF: список доменов из {} прочитать не удалось: {}", base_url, e);
+                continue;
             }
-            cfg.domains = merged.clone();
-        }
-        crate::balancer::BALANCER.write().update_domains_list(&merged);
-        save_cfproxy_domains_to_cache(&merged);
-        linfo!(" CF: список доменов обновлен ({} шт.)", pool.len());
-        return true;
-    }
+        };
 
-    if !fetched_raw.is_empty() {
-        lwarn!(
-            " CF: игнорирую список доменов (total={}, valid={}, need>={}); остаюсь на текущем пуле",
-            fetched_raw.len(),
-            pool.len(),
-            CFPROXY_MIN_VALID_DOMAINS
-        );
-    } else {
-        ldebug!(" CF: обновить список доменов не удалось (пустой ответ), остаюсь на кеше/встроенном списке");
+        let mut fetched_raw = Vec::new();
+        for line in body.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            fetched_raw.push(line.to_string());
+        }
+
+        // Валидация пула как в оригинале: минимум CFPROXY_MIN_VALID_DOMAINS
+        // валидных доменов, иначе игнорируем payload и пробуем следующий источник.
+        let decoded: Vec<String> = fetched_raw.iter().map(|d| normalize_cf_domain(d)).collect();
+        let pool = normalize_domain_pool(&decoded);
+        if pool.len() >= CFPROXY_MIN_VALID_DOMAINS {
+            let merged = merge_cfproxy_domains(&[pool.clone(), default_cfproxy_domains()]);
+            {
+                let mut cfg = CFPROXY.write();
+                if !cfg.user_domain.is_empty() {
+                    return true;
+                }
+                cfg.domains = merged.clone();
+            }
+            crate::balancer::BALANCER.write().update_domains_list(&merged);
+            save_cfproxy_domains_to_cache(&merged);
+            linfo!(" CF: список доменов обновлен ({} шт.)", pool.len());
+            return true;
+        }
+
+        if !fetched_raw.is_empty() {
+            lwarn!(
+                " CF: игнорирую список доменов (total={}, valid={}, need>={}); остаюсь на текущем пуле",
+                fetched_raw.len(),
+                pool.len(),
+                CFPROXY_MIN_VALID_DOMAINS
+            );
+        } else {
+            ldebug!(" CF: обновить список доменов не удалось (пустой ответ), остаюсь на кеше/встроенном списке");
+        }
     }
     false
 }

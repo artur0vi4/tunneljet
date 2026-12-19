@@ -292,6 +292,51 @@ impl RawWebSocket {
         self.write_frame(&frame, WS_CONTROL_TIMEOUT).await
     }
 
+    /// v1.1.0: проверка живости пулового соединения — шлём PING и ждём PONG.
+    /// Обычная запись кадра (send_ping) может «успешно» лечь в буфер ядра
+    /// мёртвого сокета, поэтому для пула нужен реальный ответ пиэра.
+    pub async fn ping_alive(&self, timeout: Duration) -> bool {
+        if self.is_closed() {
+            return false;
+        }
+        let ping = build_frame(OP_PING, &[], true);
+        let deadline = tokio::time::Instant::now() + timeout;
+        if self.write_frame(&ping, timeout).await.is_err() {
+            return false;
+        }
+        loop {
+            let frame = {
+                let mut reader = self.reader.lock().await;
+                let rem = deadline.saturating_duration_since(tokio::time::Instant::now());
+                if rem.is_zero() {
+                    return false;
+                }
+                match tokio::time::timeout(rem, read_frame_match(&mut reader)).await {
+                    Ok(Ok(v)) => v,
+                    Ok(Err(_)) => {
+                        self.closed.store(true, Ordering::Relaxed);
+                        return false;
+                    }
+                    Err(_) => return false,
+                }
+            };
+            match frame.0 {
+                OP_PONG => return true,
+                OP_PING => {
+                    let pong = build_frame(OP_PONG, &frame.1, true);
+                    let _ = self.write_frame(&pong, WS_CONTROL_TIMEOUT).await;
+                }
+                OP_CLOSE => {
+                    self.closed.store(true, Ordering::Relaxed);
+                    return false;
+                }
+                // Неожиданный data-кадр на простаивающем пуловом соединении:
+                // не рискуем потерять его — соединение просто выбрасываем.
+                _ => return false,
+            }
+        }
+    }
+
     async fn write_frame(&self, frame: &[u8], timeout: Duration) -> Result<(), WsError> {
         let mut writer = self.writer.lock().await;
         let res = if timeout > Duration::ZERO {
@@ -998,7 +1043,11 @@ pub async fn connect_one_ws_full(
 ) -> Option<RawWebSocket> {
     // Поведение pool._connect_one: сначала fronting (sni=sprinthost.ru),
     // затем обычное соединение; Timeout/Reset → fronting fallback.
-    let fronting_first = crate::proxy::ws_pool_fronting_first();
+    // v1.1.0: при dial по IP-литералу (веб-релеи Telegram) fronting заведомо
+    // мимо — сертификат sprinthost.ru на чужом IP не сойдётся; попытка зря
+    // висит до таймаута и помечает fronting-хост как insecure. Пропускаем.
+    let fronting_first = crate::proxy::ws_pool_fronting_first()
+        && ip.parse::<std::net::IpAddr>().is_err();
     for d in domains {
         if fronting_first {
             if let Some(ws) = connect_fronted(ip, d, path).await {
