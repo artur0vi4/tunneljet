@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.security.SecureRandom
 
 /**
@@ -15,6 +17,11 @@ object ProxyController {
     const val BIND_IP = "127.0.0.1"
     const val PORT = 1443
     const val POOL_SIZE = 4
+
+    // Защита от гонки при первом запуске: TunneljetApp и кнопка «Старт» могут
+    // одновременно попытаться сгенерировать секрет. Без мьютекса они сохраняли
+    // разные ключи, и ссылка в Telegram не совпадала с секретом в ядре.
+    private val secretMutex = Mutex()
 
     suspend fun start(context: Context): Boolean {
         val settingsStore = SettingsStore(context)
@@ -47,16 +54,16 @@ object ProxyController {
         }
     }
 
-    suspend fun ensureSecretKey(settingsStore: SettingsStore): String {
+    suspend fun ensureSecretKey(settingsStore: SettingsStore): String = secretMutex.withLock {
         val current = settingsStore.secretKey.first().trim()
         if (isValidSecret(current)) {
-            return current
+            return@withLock current
         }
         val bytes = ByteArray(16)
         SecureRandom().nextBytes(bytes)
         val generated = bytes.joinToString("") { "%02x".format(it) }
         settingsStore.saveSecretKey(generated)
-        return generated
+        generated
     }
 
     fun isValidSecret(value: String): Boolean {

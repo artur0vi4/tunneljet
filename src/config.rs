@@ -111,12 +111,12 @@ pub static BUFFER_SIZE: AtomicI32 = AtomicI32::new(256 * 1024);
 pub static POOL_SIZE: AtomicI32 = AtomicI32::new(DEFAULT_POOL_SZ);
 pub static LOG_VERBOSE: AtomicBool = AtomicBool::new(false);
 // proxy/config.py::ProxyConfig — мобильные эквиваленты
-// v1.1.0: TLS включён по умолчанию (как в оригинале Flowseal, disable_secure=False).
-// Раньше здесь стояло true, а Android-обвязка нигде не вызывала SetDisableSecure(0):
-// CF-proxy, CF-worker и прямой WS в serve_core молча ходили на порт 80 без TLS,
-// поэтому проверка сертификатов (webpki-roots) и TLS->HTTP fallback не работали.
-// Отключить TLS можно явно через SetDisableSecure(1) (--no-secure).
-pub static DISABLE_SECURE: AtomicBool = AtomicBool::new(false);
+// v1.1.1: возвращаем рабочую схему транспорта v1.0.6 — true (CF-proxy/worker и
+// прямой WS ходят на порт 80, как было в оригинальном Android-порте).
+// Попытка включить TLS по умолчанию (false) ломала подключение в мобильных
+// сетях с DPI/блокировками TLS до CF-доменов. Secure/TLS-режим с проверкой
+// сертификатов (webpki-roots) остаётся в ядре и включается через SetDisableSecure(0).
+pub static DISABLE_SECURE: AtomicBool = AtomicBool::new(true);
 pub static FORCE_TEST_DC: AtomicBool = AtomicBool::new(false);
 pub static PROXY_PROTOCOL: AtomicBool = AtomicBool::new(false);
 

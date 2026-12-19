@@ -1,29 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <!-- tunnel ring (outer) -->
-    <path android:pathData="M 84,54 A 30,30 0 1,0 24,54 A 30,30 0 1,0 84,54 Z M 78.2,54 A 24.2,24.2 0 1,1 29.8,54 A 24.2,24.2 0 1,1 78.2,54 Z">
-        <aapt:attr name="android:fillColor">
-                <gradient android:type="linear" android:startX="26" android:startY="26" android:endX="82" android:endY="82" android:startColor="#36A9EC" android:endColor="#1D6FA8"/>
-            </aapt:attr>
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Неоновое кольцо-портал: мягкое свечение -->
+    <path
+        android:pathData="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54"
+        android:fillColor="#00000000"
+        android:strokeColor="#3300F0FF"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"/>
+
+    <!-- Глитч-слой кольца: маджента и фиолетовый со сдвигом -->
+    <group android:translateX="2.2" android:translateY="1.2">
+        <path
+            android:pathData="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54"
+            android:fillColor="#00000000"
+            android:strokeColor="#CCFF2BD6"
+            android:strokeWidth="2.2"
+            android:strokeLineCap="round"/>
+    </group>
+    <group android:translateX="-2.2" android:translateY="-1.2">
+        <path
+            android:pathData="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54"
+            android:fillColor="#00000000"
+            android:strokeColor="#CC7B5CFF"
+            android:strokeWidth="2.2"
+            android:strokeLineCap="round"/>
+    </group>
+
+    <!-- Основное кольцо: градиент циан -> фиолетовый -> маджента -->
+    <path
+        android:pathData="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54"
+        android:fillColor="#00000000"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="24" android:startY="24"
+                android:endX="84" android:endY="84"
+                android:startColor="#00F0FF"
+                android:centerColor="#7B5CFF"
+                android:endColor="#FF2BD6"/>
+        </aapt:attr>
     </path>
-    <!-- tunnel ring (inner, receding) -->
-    <path android:pathData="M 73.4,54 A 19.4,19.4 0 1,0 34.6,54 A 19.4,19.4 0 1,0 73.4,54 Z M 69.2,54 A 15.2,15.2 0 1,1 38.8,54 A 15.2,15.2 0 1,1 69.2,54 Z">
+
+    <!-- Глитч-слой бумажного самолётика -->
+    <group android:translateX="2.4" android:translateY="1.2">
+        <path
+            android:fillColor="#CCFF2BD6"
+            android:pathData="M72,39 L35,50 L50.5,55.5 L44,72 Z"/>
+    </group>
+    <group android:translateX="-2.4" android:translateY="-1.2">
+        <path
+            android:fillColor="#CC7B5CFF"
+            android:pathData="M72,39 L35,50 L50.5,55.5 L44,72 Z"/>
+    </group>
+
+    <!-- Самолётик: верхняя грань (светлый циан) -->
+    <path android:pathData="M72,39 L35,50 L50.5,55.5 Z">
         <aapt:attr name="android:fillColor">
-                <gradient android:type="linear" android:startX="36" android:startY="36" android:endX="72" android:endY="72" android:startColor="#2492D6" android:endColor="#16547F"/>
-            </aapt:attr>
+            <gradient
+                android:type="linear"
+                android:startX="72" android:startY="39"
+                android:endX="35" android:endY="50"
+                android:startColor="#E6FFFF"
+                android:endColor="#00E5FF"/>
+        </aapt:attr>
     </path>
-    <!-- paper plane: top facet -->
-    <path android:pathData="M 70.38,45.29 L 32.8,50.26 L 49.3,55.54 Z">
+
+    <!-- Самолётик: нижняя грань (циан -> фиолетовый) -->
+    <path android:pathData="M72,39 L50.5,55.5 L44,72 Z">
         <aapt:attr name="android:fillColor">
-                <gradient android:type="linear" android:startX="70.38" android:startY="45.29" android:endX="32.8" android:endY="50.26" android:startColor="#66D0FF" android:endColor="#2496DE"/>
-            </aapt:attr>
-    </path>
-    <!-- paper plane: bottom facet -->
-    <path android:pathData="M 70.38,45.29 L 49.3,55.54 L 45.25,73.66 Z">
-        <aapt:attr name="android:fillColor">
-                <gradient android:type="linear" android:startX="70.38" android:startY="45.29" android:endX="45.25" android:endY="73.66" android:startColor="#45B7F2" android:endColor="#1A6699"/>
-            </aapt:attr>
+            <gradient
+                android:type="linear"
+                android:startX="72" android:startY="39"
+                android:endX="44" android:endY="72"
+                android:startColor="#00F0FF"
+                android:endColor="#7B5CFF"/>
+        </aapt:attr>
     </path>
 </vector>

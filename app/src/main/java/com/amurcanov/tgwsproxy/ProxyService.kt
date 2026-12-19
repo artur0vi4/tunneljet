@@ -215,9 +215,8 @@ class ProxyService : Service() {
                 NativeProxy.setPoolSize(poolSize)
                 NativeProxy.setCfProxyCacheDir(cacheDir.absolutePath)
                 NativeProxy.setCfProxyConfig(cfEnabled, cfPriority, cfDomain)
-                // v1.1.0: явно включаем TLS (раньше обвязка не вызывала этот сеттер,
-                // а в ядре дефолт был DISABLE_SECURE=true — ходили на порт 80 без TLS).
-                NativeProxy.setDisableSecure(false)
+                // Транспорт как в v1.0.6: DISABLE_SECURE=true (CF-proxy через HTTP:80).
+                // Включение TLS по умолчанию ломало подключение — см. src/config.rs.
                 val result = NativeProxy.startProxy(bindIp, port, ips, secretKey, 1)
                 if (result == 0) {
                     serviceScope.launch {
