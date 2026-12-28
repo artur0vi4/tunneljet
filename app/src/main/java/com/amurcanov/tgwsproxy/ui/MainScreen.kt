@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -266,23 +268,32 @@ internal fun NeonScreen(
                 shadowOffset = 2.dp,
                 shadowAlpha = 0.65f
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .graphicsLayer { rotationZ = 45f }
-                        .background(Neon.cyan)
+            Column(horizontalAlignment = Alignment.End) {
+                // Личное клеймо автора F1 · MZ-7 (NeonLab): гептагон + MZ + чёрточка + 0x7BE
+                Image(
+                    painter = painterResource(id = R.drawable.ic_f1_mz7),
+                    contentDescription = "ARTUR0VI4 // JAMURAI",
+                    modifier = Modifier.size(44.dp)
                 )
-                Spacer(Modifier.width(9.dp))
-                Text(
-                    text = "v$versionName",
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontSize = 12.sp,
-                        letterSpacing = 1.4.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = Neon.textDim
-                )
+                Spacer(Modifier.height(2.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .graphicsLayer { rotationZ = 45f }
+                            .background(Neon.cyan)
+                    )
+                    Spacer(Modifier.width(9.dp))
+                    Text(
+                        text = "v$versionName",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontSize = 12.sp,
+                            letterSpacing = 1.4.sp,
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = Neon.textDim
+                    )
+                }
             }
         }
 
@@ -707,22 +718,32 @@ private fun AboutDialog(onDismiss: () -> Unit, onOpenRepo: () -> Unit) {
         titleContentColor = Neon.cyan,
         textContentColor = Neon.text,
         title = {
-            Column {
-                Text(
-                    text = stringResource(R.string.about_title),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = NeonDisplay,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 20.sp,
-                        letterSpacing = 3.sp
-                    ),
-                    color = Neon.cyan
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_f1_mz7),
+                    contentDescription = null,
+                    modifier = Modifier.size(44.dp)
                 )
-                Text(
-                    text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Neon.textDim
-                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.about_title),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontFamily = NeonDisplay,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 20.sp,
+                            letterSpacing = 3.sp
+                        ),
+                        color = Neon.cyan
+                    )
+                    Text(
+                        text = stringResource(R.string.version_label, BuildConfig.VERSION_NAME),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Neon.textDim
+                    )
+                }
             }
         },
         text = {
@@ -736,6 +757,15 @@ private fun AboutDialog(onDismiss: () -> Unit, onOpenRepo: () -> Unit) {
                     text = stringResource(R.string.about_credits),
                     style = MaterialTheme.typography.bodySmall,
                     color = Neon.textDim
+                )
+                Text(
+                    text = "ARTUR0VI4 // JAMURAI",
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 11.sp,
+                        letterSpacing = 1.8.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = Neon.cyan.copy(alpha = 0.85f)
                 )
             }
         },

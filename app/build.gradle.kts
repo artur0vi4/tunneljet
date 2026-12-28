@@ -12,8 +12,8 @@ android {
     defaultConfig {
         applicationId = "app.tunneljet"
         targetSdk = 35
-        versionCode = 133
-        versionName = "1.1.1"
+        versionCode = 134
+        versionName = "1.1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="240"
+    android:viewportHeight="240">
+    <!-- NeonLab · финальное личное клеймо F1 · MZ-7 (неоновая подача для тёмного UI).
+         Гептагон (7 углов, вершина вверх) + MZ + чёрточка + 0x7BE, наклон -6°.
+         Исходник: brand/personal/mark-emblem-neon.svg; надпись 0x7BE — векторными путями, без шрифтов. -->
+    <group
+        android:pivotX="120"
+        android:pivotY="120"
+        android:scaleX="1.04"
+        android:scaleY="1.04">
+
+        <!-- гептагон: базовый градиент #C9FBFF -> #00F0FF -> #7B5CFF -->
+        <path android:pathData="M120,25 L198.18,62.65 L217.49,147.25 L163.39,215.10 L76.61,215.10 L22.51,147.25 L41.82,62.65 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0" android:startY="0"
+                    android:endX="240" android:endY="240"
+                    android:startColor="#C9FBFF"
+                    android:centerColor="#00F0FF"
+                    android:endColor="#7B5CFF"/>
+            </aapt:attr>
+        </path>
+
+        <!-- гептагон: добавка #FF2BD6 во второй половине (alpha 0 -> 0.70) -->
+        <path android:pathData="M120,25 L198.18,62.65 L217.49,147.25 L163.39,215.10 L76.61,215.10 L22.51,147.25 L41.82,62.65 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0" android:startY="0"
+                    android:endX="240" android:endY="240"
+                    android:startColor="#00FF2BD6"
+                    android:centerColor="#00FF2BD6"
+                    android:endColor="#B3FF2BD6"/>
+            </aapt:attr>
+        </path>
+
+        <group
+            android:pivotX="120"
+            android:pivotY="125"
+            android:rotation="-6">
+
+            <!-- MZ -->
+            <group
+                android:translateX="120"
+                android:translateY="102"
+                android:scaleX="0.58"
+                android:scaleY="0.58">
+                <group
+                    android:translateX="-106"
+                    android:translateY="-60">
+                    <path
+                        android:fillColor="#070A1E"
+                        android:pathData="M0 0 H24 L50 42 L76 0 H100 V120 H76 V46 L50 88 L24 46 V120 H0 Z"/>
+                    <group android:translateX="112">
+                        <path
+                            android:fillColor="#070A1E"
+                            android:pathData="M0 0 H100 V24 L34 96 H100 V120 H0 V96 L66 24 H0 Z"/>
+                    </group>
+                </group>
+            </group>
+
+            <!-- чёрточка между строками -->
+            <path android:fillColor="#070A1E" android:pathData="M84,145.5 H156 V151.5 H84 Z"/>
+
+            <!-- 0x7BE векторными путями, без шрифтов -->
+            <group
+                android:translateX="82.86"
+                android:translateY="159"
+                android:scaleX="0.22"
+                android:scaleY="0.22">
+                <path
+                    android:fillColor="#070A1E"
+                    android:fillType="evenOdd"
+                    android:pathData="M18 0 H42 L60 18 V82 L42 100 H18 L0 82 V18 Z M24 20 H36 L40 24 V76 L36 80 H24 L20 76 V24 Z"/>
+                <group android:translateX="70">
+                    <path android:fillColor="#070A1E" android:pathData="M0 30 H16 L56 100 H40 Z"/>
+                    <path android:fillColor="#070A1E" android:pathData="M40 30 H56 L16 100 H0 Z"/>
+                </group>
+                <group
+                    android:translateX="136"
+                    android:scaleX="0.83333"
+                    android:scaleY="0.83333">
+                    <path android:fillColor="#070A1E" android:pathData="M0 0 H84 V22 L44 120 H18 L58 22 H0 Z"/>
+                </group>
+                <group
+                    android:translateX="216"
+                    android:scaleX="0.83333"
+                    android:scaleY="0.83333">
+                    <path
+                        android:fillColor="#070A1E"
+                        android:fillType="evenOdd"
+                        android:pathData="M0 0 H48 L68 20 V46 L56 60 L68 74 V100 L48 120 H0 Z M26 22 H40 L46 28 V44 L40 50 H26 Z M26 70 H40 L46 76 V92 L40 98 H26 Z"/>
+                </group>
+                <group
+                    android:translateX="282.67"
+                    android:scaleX="0.83333"
+                    android:scaleY="0.83333">
+                    <path android:fillColor="#070A1E" android:pathData="M0 0 H66 V23 H25 V48 H60 V71 H25 V97 H66 V120 H0 Z"/>
+                </group>
+            </group>
+        </group>
+    </group>
+</vector>

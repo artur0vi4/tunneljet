@@ -63,8 +63,8 @@
 - **Имя приложения:** `Telegram WS Proxy` → `Tunneljet` (`strings.xml` en/ru). Заголовок уведомления больше не захардкожен — берётся из ресурса `app_name` (`ProxyService.kt`).
 - **applicationId:** `com.amurcanov.tgwsproxy` → `app.tunneljet` — форк устанавливается параллельно с оригиналом как отдельное приложение. Java-пакет `com.amurcanov.tgwsproxy` и имя нативной библиотеки `libtgwsproxy.so` сознательно не менялись: JNA-загрузка и парсинг логов по тегу `TgWsProxy` остаются совместимыми с ядром.
 - **Тема и Gradle:** `Theme.TGWSPROXY` → `Theme.Tunneljet`; `rootProject.name` → `Tunneljet` (имя артефакта сборки).
-- **Иконки:** в v1.1.1 перерисованы в стиле Neon Cyberpunk — неоновое кольцо-портал (градиент циан → фиолетовый → маджента) с бумажным самолётиком и RGB-глитч-слоями: `ic_launcher_fg`, `ic_launcher_bg` (тёмный сине-фиолетовый фон с засветками и сеткой-полом), `ic_launcher_mono` (слой `<monochrome>` — themed icons Android 13+) и `ic_notification` (белый глиф). Старый синий набор v1.0.2 заменён.
-- **Ассеты:** `brand/` — `social-preview.png` (1280×640), `icon-512-squircle.png`, `icon-512-circle.png`, `preview-sheet.png`; исходники макетов и превью — `design/` (`social-preview.html`, `preview-sheet.html`, `icon-preview.html`, `icon-neon-preview.png`, `mockups/variant-b-neon.png`). Старый генератор `brand/tunneljet_brand.py` удалён — иконка теперь векторная в `app/src/main/res/drawable/ic_launcher_*`.
+- **Иконки:** в v1.1.2 перерисованы по единому правилу NeonLab — гептагон (градиент `#C9FBFF → #00F0FF → #7B5CFF → #FF2BD6`) + ассоциация «туннель-портал с бумажным самолётиком» + чёрточка + `MZ 0x7BE` векторными путями, наклон −6°, прозрачный фон: `ic_launcher_fg`, `ic_launcher_bg` (прозрачный), `ic_launcher_mono` и `ic_notification` (малая версия 16–32 px — гептагон + ассоциация без строки). Личное клеймо **F1 · MZ-7** — `ic_f1_mz7.xml` в шапке и «О программе». Старые синие знаки v1.0.2 и кольцо-портал v1.1.1 заменены.
+- **Ассеты:** `brand/` — `social-preview.png` (1280×640), `icon-512.png`, `preview-sheet.png` (три стиля NeonLab), `personal/` (F1 · MZ-7: SVG, `preview.png`); исходники и превью — `design/` (`app-icon.svg`, `app-icon-small.svg`, `app-icon-preview.html/.png`, `social-preview.html`, `mockups/three-styles/`). Старый генератор `brand/tunneljet_brand.py` удалён — иконка теперь векторная в `app/src/main/res/drawable/ic_launcher_*`.
 
 **Файлы:** `app/build.gradle.kts`, `settings.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/**` (иконки, строки, тема), `app/src/main/java/com/amurcanov/tgwsproxy/ProxyService.kt`, `README.md`, `brand/**`.
 
@@ -72,8 +72,8 @@
 
 ## Версии
 
-- Rust-крейт `tgwsproxy`: `1.0.0` → `1.1.0` → `1.1.1` (v1.0.4) → `1.2.0` (v1.1.0) → **`1.2.1` (v1.1.1)**
-- Приложение: `versionName` `1.2.3` → `1.2.3-fork.1` → `1.2.3-fork.2` (versionCode `124`) → `1.0.2` (versionCode `127`) → `1.0.3` (versionCode `128`) → `1.0.4` (versionCode `129`) → `1.0.5` (versionCode `130`) → `1.0.6` (versionCode `131`) → `1.1.0` (versionCode `132`) → **`1.1.1` (versionCode `133`)** — форк перешёл на собственную линию версий (без суффикса, чтобы вписываться в проверку обновлений); `applicationId` `com.amurcanov.tgwsproxy` → `app.tunneljet`
+- Rust-крейт `tgwsproxy`: `1.0.0` → `1.1.0` → `1.1.1` (v1.0.4) → `1.2.0` (v1.1.0) → **`1.2.1` (v1.1.1–v1.1.2)**
+- Приложение: `versionName` `1.2.3` → `1.2.3-fork.1` → `1.2.3-fork.2` (versionCode `124`) → `1.0.2` (versionCode `127`) → `1.0.3` (versionCode `128`) → `1.0.4` (versionCode `129`) → `1.0.5` (versionCode `130`) → `1.0.6` (versionCode `131`) → `1.1.0` (versionCode `132`) → `1.1.1` (versionCode `133`) → **`1.1.2` (versionCode `134`)** — форк перешёл на собственную линию версий (без суффикса, чтобы вписываться в проверку обновлений); `applicationId` `com.amurcanov.tgwsproxy` → `app.tunneljet`
 
 ## Сборка
 
@@ -217,7 +217,7 @@
 
 - **v1.0.5**: короткий cooldown CF-доменов после таймаута (`CFPROXY_FAIL_COOLDOWN`), уменьшен `WS_POOL_REUSE_MAX_AGE`/`CF_WORKER_POOL_MAX_AGE` до 60 с, `CFPROXY_FALLBACK_PARALLEL` 2 → 4, смена sticky-домена после промаха (`Balancer::demote_domain_for_dc`), проверка «тёплых» соединений пула.
 - **v1.0.6**: зашитые адреса веб-релеев WSS (`WSS_RELAY_IPS`) для DC1–DC5, `Origin`/`User-Agent` в WS-рукопожатии как у веб-клиента Telegram, cooldown по адресу релея.
-- ⚠️ В тексте релиза **v1.0.5** по ошибке осталось предупреждение «удалите старую версию, для v1.0.5 выпущен новый ключ подписи» и строка про «разрешите VPN-подключение». Ключ менялся в v1.0.4, v1.0.5 ставится поверх него без удаления; приложению VPN-разрешение не нужно (это локальный прокси).
+- ⚠️ Предупреждение в релизе **v1.0.5** о смене ключа подписи было верным (v1.0.5 подписан новым ключом, отличным от v1.0.4); ошибочной там была только строка про «разрешите VPN-подключение» — приложению VPN-разрешение не нужно (это локальный прокси).
 
 ## v1.1.1 — упрощение приложения, Neon-дизайн, иконка и исправление ошибок (versionCode 133)
 
@@ -245,3 +245,18 @@
 
 - README переписан под упрощённое приложение; исправлены устаревшие бейджи (Rust 1.82+, Android SDK) и упоминание несуществующей ветки `improved`; добавлено примечание про смену ключа подписи в v1.0.4.
 - Черновик релиз-ноутов v1.1.1 — `docs/RU/Release-v1.1.1.md`.
+
+## v1.1.2 — бренд NeonLab: F1 · MZ-7, единая иконка программы и три стиля (versionCode 134)
+
+Интеграция залоченного бренд-канона NeonLab (25.12.2026) в Tunneljet. Код ядра не менялся; обновлены UI, иконка, бренд-ассеты и документация.
+
+### Бренд и UI
+
+- **Личное клеймо F1 · MZ-7** (гептагон + `MZ` + чёрточка + `0x7BE`, наклон −6°) — в шапке экрана справа (44dp, вектор `ic_f1_mz7.xml`) и в диалоге «О программе» рядом с подписью `ARTUR0VI4 // JAMURAI`.
+- **Иконка программы по единому правилу NeonLab**: гептагон (градиент `#C9FBFF → #00F0FF → #7B5CFF → #FF2BD6`) + ассоциация «туннель-портал с бумажным самолётиком» + чёрточка + `MZ 0x7BE` векторными путями, наклон −6°, прозрачный фон. Исходники — `design/app-icon.svg`, `design/app-icon-small.svg`; Android-векторы — `ic_launcher_bg/fg/mono.xml`, `ic_notification.xml` (малая версия 16–32 px — без чёрточки и строки), `brand/icon-512.png`, превью `design/app-icon-preview.png`.
+- **Ассеты бренда**: `brand/personal/` — финальные SVG F1 (`mark-emblem-neon.svg`, `mark-neon.svg`, `mark-flat-ussr.svg`, `mark-ink-*`, `mark-red.svg`, компактные `icon-*`) + утверждённый лист `preview.png`.
+- **Три официальных стиля NeonLab**: `design/mockups/three-styles/` — экраны Tunneljet в стилях 01 Neon Cyberpunk (базовый, реализован в приложении), 02 Агит-блок, 03 Блок MZ → Знамя, сводный лист `compare.png` + исходники HTML.
+- **Обложки и превью**: `brand/social-preview.png` (1280×640, с F1, подписью, иконкой и экраном приложения), `brand/preview-sheet.png` (= сводный лист трёх стилей), `design/social-preview.html`, `design/app-icon-preview.html`; старые превью иконки/листа удалены.
+- **Документация**: `docs/DESIGN_SYSTEM.md` обновлён до v1.1 (F1 · MZ-7, правило иконок, три стиля), `AGENTS.md` дополнен бренд-каноном, README — разделом «Бренд и стили» с картинками. Старый знак «кольцо-портал с глитч-слоями» заменён по канону NeonLab.
+- Версии: приложение `1.1.1 (133)` → **`1.1.2 (134)`**; Rust-крейт без изменений (`1.2.1`). Подпись — тем же ключом `08fa9ecc…`, обновление ставится поверх v1.1.1/v1.1.2 без удаления.
+- Релиз-ноуты — `docs/RU/Release-v1.1.2.md`.

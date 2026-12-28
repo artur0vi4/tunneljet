@@ -6,82 +6,134 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Неоновое кольцо-портал: мягкое свечение -->
-    <path
-        android:pathData="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54"
-        android:fillColor="#00000000"
-        android:strokeColor="#3300F0FF"
-        android:strokeWidth="10"
-        android:strokeLineCap="round"/>
+    <!-- NeonLab program-icon (Neon Cyberpunk): гептагон + туннель-портал с самолётиком + чёрточка + MZ 0x7BE.
+         Исходник: design/app-icon.svg (240x240). В adaptive-слое вписан в safe zone (радиус <= 33dp). -->
+    <group
+        android:translateX="19.8"
+        android:translateY="19.8"
+        android:scaleX="0.285"
+        android:scaleY="0.285">
+        <group
+            android:pivotX="120"
+            android:pivotY="120"
+            android:scaleX="1.04"
+            android:scaleY="1.04">
 
-    <!-- Глитч-слой кольца: маджента и фиолетовый со сдвигом -->
-    <group android:translateX="2.2" android:translateY="1.2">
-        <path
-            android:pathData="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54"
-            android:fillColor="#00000000"
-            android:strokeColor="#CCFF2BD6"
-            android:strokeWidth="2.2"
-            android:strokeLineCap="round"/>
+            <!-- ореол гептагона -->
+            <path
+                android:pathData="M120,25 L198.18,62.65 L217.49,147.25 L163.39,215.10 L76.61,215.10 L22.51,147.25 L41.82,62.65 Z"
+                android:fillColor="#00000000"
+                android:strokeWidth="14"
+                android:strokeLineJoin="miter"
+                android:strokeAlpha="0.22">
+                <aapt:attr name="android:strokeColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="0" android:startY="0"
+                        android:endX="240" android:endY="240"
+                        android:startColor="#C9FBFF"
+                        android:centerColor="#00F0FF"
+                        android:endColor="#7B5CFF"/>
+                </aapt:attr>
+            </path>
+
+            <!-- гептагон: базовый градиент #C9FBFF -> #00F0FF -> #7B5CFF -->
+            <path android:pathData="M120,25 L198.18,62.65 L217.49,147.25 L163.39,215.10 L76.61,215.10 L22.51,147.25 L41.82,62.65 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="0" android:startY="0"
+                        android:endX="240" android:endY="240"
+                        android:startColor="#C9FBFF"
+                        android:centerColor="#00F0FF"
+                        android:endColor="#7B5CFF"/>
+                </aapt:attr>
+            </path>
+
+            <!-- гептагон: пример четвёртой остановки #FF2BD6 (вторая половина градиента, alpha 0 -> 0.70) -->
+            <path android:pathData="M120,25 L198.18,62.65 L217.49,147.25 L163.39,215.10 L76.61,215.10 L22.51,147.25 L41.82,62.65 Z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="0" android:startY="0"
+                        android:endX="240" android:endY="240"
+                        android:startColor="#00FF2BD6"
+                        android:centerColor="#00FF2BD6"
+                        android:endColor="#B3FF2BD6"/>
+                </aapt:attr>
+            </path>
+
+            <group
+                android:pivotX="120"
+                android:pivotY="125"
+                android:rotation="-6">
+
+                <!-- ассоциация Tunneljet: туннель-портал + бумажный самолётик -->
+                <path
+                    android:fillColor="#070A1E"
+                    android:pathData="M119,88 A31,31 0 1,1 57,88 A31,31 0 1,1 119,88 Z M107,88 A19,19 0 1,0 69,88 A19,19 0 1,0 107,88 Z"/>
+                <path
+                    android:fillColor="#070A1E"
+                    android:pathData="M184,44 L101,76 L134,86 L122,126 Z"/>
+
+                <!-- чёрточка -->
+                <path
+                    android:fillColor="#070A1E"
+                    android:pathData="M56,148 H184 V153.5 H56 Z"/>
+
+                <!-- MZ -->
+                <group
+                    android:translateX="63.35"
+                    android:translateY="160"
+                    android:scaleX="0.17"
+                    android:scaleY="0.17">
+                    <path
+                        android:fillColor="#070A1E"
+                        android:pathData="M0 0 H24 L50 42 L76 0 H100 V120 H76 V46 L50 88 L24 46 V120 H0 Z"/>
+                    <group android:translateX="112">
+                        <path
+                            android:fillColor="#070A1E"
+                            android:pathData="M0 0 H100 V24 L34 96 H100 V120 H0 V96 L66 24 H0 Z"/>
+                    </group>
+                </group>
+
+                <!-- 0x7BE векторными путями -->
+                <group
+                    android:translateX="107.39"
+                    android:translateY="160"
+                    android:scaleX="0.204"
+                    android:scaleY="0.204">
+                    <path
+                        android:fillColor="#070A1E"
+                        android:fillType="evenOdd"
+                        android:pathData="M18 0 H42 L60 18 V82 L42 100 H18 L0 82 V18 Z M24 20 H36 L40 24 V76 L36 80 H24 L20 76 V24 Z"/>
+                    <group android:translateX="70">
+                        <path android:fillColor="#070A1E" android:pathData="M0 30 H16 L56 100 H40 Z"/>
+                        <path android:fillColor="#070A1E" android:pathData="M40 30 H56 L16 100 H0 Z"/>
+                    </group>
+                    <group
+                        android:translateX="136"
+                        android:scaleX="0.83333"
+                        android:scaleY="0.83333">
+                        <path android:fillColor="#070A1E" android:pathData="M0 0 H84 V22 L44 120 H18 L58 22 H0 Z"/>
+                    </group>
+                    <group
+                        android:translateX="216"
+                        android:scaleX="0.83333"
+                        android:scaleY="0.83333">
+                        <path
+                            android:fillColor="#070A1E"
+                            android:fillType="evenOdd"
+                            android:pathData="M0 0 H48 L68 20 V46 L56 60 L68 74 V100 L48 120 H0 Z M26 22 H40 L46 28 V44 L40 50 H26 Z M26 70 H40 L46 76 V92 L40 98 H26 Z"/>
+                    </group>
+                    <group
+                        android:translateX="282.67"
+                        android:scaleX="0.83333"
+                        android:scaleY="0.83333">
+                        <path android:fillColor="#070A1E" android:pathData="M0 0 H66 V23 H25 V48 H60 V71 H25 V97 H66 V120 H0 Z"/>
+                    </group>
+                </group>
+            </group>
+        </group>
     </group>
-    <group android:translateX="-2.2" android:translateY="-1.2">
-        <path
-            android:pathData="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54"
-            android:fillColor="#00000000"
-            android:strokeColor="#CC7B5CFF"
-            android:strokeWidth="2.2"
-            android:strokeLineCap="round"/>
-    </group>
-
-    <!-- Основное кольцо: градиент циан -> фиолетовый -> маджента -->
-    <path
-        android:pathData="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54"
-        android:fillColor="#00000000"
-        android:strokeWidth="3.4"
-        android:strokeLineCap="round">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:type="linear"
-                android:startX="24" android:startY="24"
-                android:endX="84" android:endY="84"
-                android:startColor="#00F0FF"
-                android:centerColor="#7B5CFF"
-                android:endColor="#FF2BD6"/>
-        </aapt:attr>
-    </path>
-
-    <!-- Глитч-слой бумажного самолётика -->
-    <group android:translateX="2.4" android:translateY="1.2">
-        <path
-            android:fillColor="#CCFF2BD6"
-            android:pathData="M72,39 L35,50 L50.5,55.5 L44,72 Z"/>
-    </group>
-    <group android:translateX="-2.4" android:translateY="-1.2">
-        <path
-            android:fillColor="#CC7B5CFF"
-            android:pathData="M72,39 L35,50 L50.5,55.5 L44,72 Z"/>
-    </group>
-
-    <!-- Самолётик: верхняя грань (светлый циан) -->
-    <path android:pathData="M72,39 L35,50 L50.5,55.5 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="72" android:startY="39"
-                android:endX="35" android:endY="50"
-                android:startColor="#E6FFFF"
-                android:endColor="#00E5FF"/>
-        </aapt:attr>
-    </path>
-
-    <!-- Самолётик: нижняя грань (циан -> фиолетовый) -->
-    <path android:pathData="M72,39 L50.5,55.5 L44,72 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="72" android:startY="39"
-                android:endX="44" android:endY="72"
-                android:startColor="#00F0FF"
-                android:endColor="#7B5CFF"/>
-        </aapt:attr>
-    </path>
 </vector>
