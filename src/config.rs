@@ -53,6 +53,11 @@ pub const BRIDGE_READ_TIMEOUT: Duration = Duration::from_secs(120);
 // отключается»/«нужен перезапуск»).
 pub const BRIDGE_IDLE_TEARDOWN: Duration = Duration::from_secs(600);
 pub const BRIDGE_PING_INTERVAL: Duration = Duration::from_secs(30);
+// v1.1.4: опрос downstream-канала коротким таймаутом + порог «мёртвого» upstream.
+// Если за BRIDGE_UPSTREAM_DEAD нет ни одного кадра (включая PONG на наш PING),
+// сессия закрывается, чтобы Telegram переподключился, а не «засыпал» на 2 минуты.
+pub const BRIDGE_DOWN_POLL: Duration = Duration::from_secs(15);
+pub const BRIDGE_UPSTREAM_DEAD_MS: u64 = 75_000;
 pub const WS_WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 pub const WS_CONTROL_TIMEOUT: Duration = Duration::from_secs(2);
 pub const WS_BRIDGE_CHUNK_SIZE: usize = 64 * 1024;

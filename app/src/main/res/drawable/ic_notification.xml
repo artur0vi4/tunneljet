@@ -4,14 +4,32 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Малая версия иконки программы (16–32 px): гептагон + самолётик Telegram, без чёрточки и строки -->
     <group
-        android:scaleX="0.222222"
-        android:scaleY="0.222222">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M84,54 A30,30 0 1,0 24,54 A30,30 0 1,0 84,54 Z M79.6,54 A25.6,25.6 0 1,1 28.4,54 A25.6,25.6 0 1,1 79.6,54 Z"/>
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M72,39 L35,50 L50.5,55.5 L44,72 Z"/>
+        android:translateX="0.96"
+        android:translateY="0.96"
+        android:scaleX="0.092"
+        android:scaleY="0.092">
+        <group
+            android:pivotX="120"
+            android:pivotY="120"
+            android:scaleX="1.04"
+            android:scaleY="1.04">
+            <path
+                android:pathData="M120,25 L198.18,62.65 L217.49,147.25 L163.39,215.10 L76.61,215.10 L22.51,147.25 L41.82,62.65 Z"
+                android:fillColor="#00000000"
+                android:strokeColor="#FFFFFFFF"
+                android:strokeWidth="14"
+                android:strokeLineJoin="miter"/>
+            <group android:translateX="120" android:translateY="123">
+                <group android:scaleX="6.2" android:scaleY="6.2">
+                    <group android:translateX="-12" android:translateY="-11.5">
+                        <path
+                            android:fillColor="#FFFFFFFF"
+                            android:pathData="M9.417 15.181l-.397 5.584c.568 0 .814-.244 1.109-.537l2.663-2.545 5.518 4.041c1.012.564 1.725.267 1.998-.931L23.93 3.821c.321-1.496-.541-2.081-1.557-1.527L.561 10.338c-1.474.564-1.459 1.46-.261 1.838l5.599 1.745L18.725 5.85c.618-.412 1.184-.186.717.226L9.417 15.181z"/>
+                    </group>
+                </group>
+            </group>
+        </group>
     </group>
 </vector>

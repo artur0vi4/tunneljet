@@ -10,7 +10,7 @@ use rustls_pki_types::{CertificateDer, ServerName, UnixTime};
 use parking_lot::RwLock;
 use std::collections::{HashMap, HashSet};
 use std::net::IpAddr;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt, BufReader};
@@ -241,11 +241,23 @@ pub struct RawWebSocket {
     frag: tokio::sync::Mutex<Vec<u8>>,
     pub closed: AtomicBool,
     pub secure: bool,
+    // v1.1.4: время последнего полученного кадра (включая PONG) в мс
+    // монотонного времени - для быстрого детекта мёртвого upstream.
+    last_rx_ms: AtomicU64,
+}
+
+fn mono_ms() -> u64 {
+    (crate::config::now_monotonic() * 1000.0) as u64
 }
 
 impl RawWebSocket {
     pub fn is_closed(&self) -> bool {
         self.closed.load(Ordering::Relaxed)
+    }
+
+    /// Возраст последнего полученного кадра (мс), включая PONG.
+    pub fn last_rx_age_ms(&self) -> u64 {
+        mono_ms().saturating_sub(self.last_rx_ms.load(Ordering::Relaxed))
     }
 
     /// Совместимость: закрыт ли транспорт (аналог writer.transport.is_closing()).
@@ -458,6 +470,8 @@ impl RawWebSocket {
                 }
             };
             let (opcode, payload, fin) = frame;
+            // v1.1.4: любой полученный кадр (в т.ч. PONG) продлевает жизнь WS
+            self.last_rx_ms.store(mono_ms(), Ordering::Relaxed);
             match opcode {
                 OP_CLOSE => {
                     self.closed.store(true, Ordering::Relaxed);
@@ -738,6 +752,7 @@ async fn handshake_tls(
             frag: tokio::sync::Mutex::new(Vec::new()),
             closed: AtomicBool::new(false),
             secure: true,
+            last_rx_ms: AtomicU64::new(mono_ms()),
         });
     }
     let location = headers.get("location").cloned().unwrap_or_default();
@@ -778,6 +793,7 @@ async fn handshake_plain(
             frag: tokio::sync::Mutex::new(Vec::new()),
             closed: AtomicBool::new(false),
             secure: false,
+            last_rx_ms: AtomicU64::new(mono_ms()),
         });
     }
     let location = headers.get("location").cloned().unwrap_or_default();

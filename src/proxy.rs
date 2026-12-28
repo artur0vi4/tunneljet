@@ -1285,7 +1285,6 @@ pub async fn bridge_ws<R, W>(
 
     // down: ws -> client
     let ws_down = ws.clone();
-    let la_down = last_activity.clone();
     let cancel_down = cancel.clone();
     let cancel_token_down = cancel_token.clone();
     let down_bytes = Arc::new(std::sync::atomic::AtomicI64::new(0));
@@ -1299,20 +1298,20 @@ pub async fn bridge_ws<R, W>(
             let recv_res = tokio::select! {
                 _ = cancel_token_down.cancelled() => break,
                 _ = cancel_down.notified() => break,
-                r = ws_down.recv_with_timeout(BRIDGE_READ_TIMEOUT) => r,
+                r = ws_down.recv_with_timeout(BRIDGE_DOWN_POLL) => r,
             };
             let mut data = match recv_res {
                 Ok(d) => d,
                 Err(WsError::Timeout) => {
-                    // Апстрим молчал BRIDGE_READ_TIMEOUT (понги внутри
-                    // recv_with_timeout окно продлевают, значит их реально
-                    // не было). Даём ещё одно окно, если клиент недавно
-                    // был активен, — не рвём живую сессию из-за апстрима.
-                    if la_down.lock().await.elapsed() < BRIDGE_READ_TIMEOUT {
-                        continue;
+                    // v1.1.4: PONG на keepalive-PING тоже продлевает last_rx,
+                    // поэтому тишина дольше BRIDGE_UPSTREAM_DEAD_MS = мёртвый
+                    // half-open upstream, и сессию пора закрыть, чтобы Telegram
+                    // переподключился, а не «засыпал» на две минуты.
+                    if ws_down.last_rx_age_ms() >= BRIDGE_UPSTREAM_DEAD_MS {
+                        *close_reason_down_c.lock().await = "upstream: dead".to_string();
+                        break;
                     }
-                    *close_reason_down_c.lock().await = "upstream: timeout".to_string();
-                    break;
+                    continue;
                 }
                 Err(_) => {
                     let cur = close_reason_down_c.lock().await.clone();
@@ -1327,7 +1326,6 @@ pub async fn bridge_ws<R, W>(
             STATS.bytes_down.fetch_add(n as i64, Ordering::Relaxed);
             down_bytes_c.fetch_add(n as i64, Ordering::Relaxed);
             down_packets_c.fetch_add(1, Ordering::Relaxed);
-            *la_down.lock().await = std::time::Instant::now();
 
             tg_dec.xor(&mut data);
             clt_enc.xor(&mut data);

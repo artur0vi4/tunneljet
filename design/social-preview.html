@@ -34,43 +34,47 @@
     position: absolute; inset: 0; pointer-events: none; z-index: 8;
     background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.14) 0 1px, transparent 1px 4px);
   }
-  .content { position: relative; z-index: 4; width: 100%; height: 100%; padding: 64px 0 0 76px; }
+  .content { position: relative; z-index: 4; width: 100%; height: 100%; padding: 56px 0 0 76px; }
   .chips-top { display: flex; align-items: center; gap: 14px; }
   .pill {
     font-size: 16px; font-weight: 700; letter-spacing: 2px; color: #FFB3F2;
     border: 1px solid rgba(255,43,214,0.75); padding: 7px 14px; background: rgba(26,8,34,0.6);
   }
   .top-meta { font-size: 16px; letter-spacing: 2.4px; color: #8CA0E8; font-weight: 700; }
-  .brandwrap { position: relative; margin-top: 28px; width: fit-content; }
+  .brandwrap { position: relative; margin-top: 24px; width: fit-content; }
   .brand {
     font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
-    font-size: 108px; font-weight: 900; letter-spacing: 7px; line-height: 1; color: #00F0FF;
+    font-size: 102px; font-weight: 900; letter-spacing: 7px; line-height: 1; color: #00F0FF;
     text-shadow: 4px 0 rgba(255,43,214,0.85), -4px 0 rgba(123,92,255,0.85), 0 0 42px rgba(0,240,255,0.55);
   }
   .brand::after {
     content: "TUNNELJET"; position: absolute; left: 10px; top: 6px; width: 100%;
     color: rgba(255,43,214,0.42); clip-path: inset(46% 0 34% 0); pointer-events: none;
   }
-  .tagline { margin-top: 24px; font-family: "Segoe UI", "Arial", sans-serif; font-size: 30px; font-weight: 700; letter-spacing: 0.4px; color: #E6F7FF; }
-  .sub { margin-top: 12px; font-size: 19px; letter-spacing: 1px; color: #9FB0F0; }
+  .tagline { margin-top: 22px; font-family: "Segoe UI", "Arial", sans-serif; font-size: 28px; font-weight: 700; letter-spacing: 0.4px; color: #E6F7FF; }
+  .sub { margin-top: 10px; font-size: 18px; letter-spacing: 1px; color: #9FB0F0; }
   .sub b { color: #00F0FF; font-weight: 700; }
-  .chips { display: flex; gap: 12px; margin-top: 30px; }
-  .chip { font-size: 14px; letter-spacing: 1.8px; font-weight: 700; color: #C9FBFF; border: 1px solid rgba(0,240,255,0.38); padding: 8px 13px; background: rgba(8,12,32,0.62); }
+  .chips { display: flex; gap: 12px; margin-top: 26px; }
+  .chip { font-size: 13.5px; letter-spacing: 1.8px; font-weight: 700; color: #C9FBFF; border: 1px solid rgba(0,240,255,0.38); padding: 8px 13px; background: rgba(8,12,32,0.62); }
   .chip i { color: #FF2BD6; font-style: normal; margin-right: 6px; }
-  .url { position: absolute; left: 76px; bottom: 44px; font-size: 18px; letter-spacing: 2px; color: #8CA0E8; font-weight: 700; }
+  .sig { position: absolute; left: 76px; bottom: 92px; display: flex; align-items: center; gap: 12px; }
+  .sig img { width: 46px; height: 46px; display: block; }
+  .sig .t1 { font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif; font-size: 14px; letter-spacing: 1.6px; color: #00F0FF; }
+  .sig .t2 { margin-top: 4px; font-size: 11px; letter-spacing: 1.4px; color: #8CA0E8; font-weight: 700; }
+  .url { position: absolute; left: 76px; bottom: 42px; font-size: 17px; letter-spacing: 2px; color: #8CA0E8; font-weight: 700; }
   .url b { color: #00F0FF; font-weight: 700; }
   .icon-glow {
-    position: absolute; right: 76px; top: 64px; width: 430px; height: 430px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(0,240,255,0.20), rgba(255,43,214,0.12) 44%, transparent 70%);
-    filter: blur(8px);
+    position: absolute; right: 82px; top: 70px; width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,240,255,0.22), rgba(255,43,214,0.12) 44%, transparent 70%);
+    filter: blur(10px);
   }
   .icon {
-    position: absolute; right: 118px; top: 102px; width: 340px; height: 340px; border-radius: 80px; overflow: hidden;
-    box-shadow: 0 32px 90px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,240,255,0.16), 0 0 70px rgba(0,240,255,0.14), 0 0 120px rgba(255,43,214,0.10);
+    position: absolute; right: 120px; top: 104px; width: 340px; height: 340px;
+    filter: drop-shadow(0 20px 44px rgba(0,0,0,0.6)) drop-shadow(0 0 30px rgba(0,240,255,0.22));
   }
   .icon svg { display: block; width: 100%; height: 100%; }
   .status {
-    position: absolute; right: 145px; top: 486px; width: 286px; text-align: center;
+    position: absolute; right: 147px; top: 488px; width: 286px; text-align: center;
     font-size: 16px; letter-spacing: 2px; color: #C9FBFF; font-weight: 700; white-space: nowrap;
   }
   .status b { color: #00F0FF; }
@@ -86,49 +90,47 @@
 
   <svg width="0" height="0" style="position:absolute">
     <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#050510"/><stop offset="0.5" stop-color="#0A0722"/><stop offset="1" stop-color="#04040C"/>
+      <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#C9FBFF"/>
+        <stop offset=".38" stop-color="#00F0FF"/>
+        <stop offset=".78" stop-color="#7B5CFF"/>
+        <stop offset="1" stop-color="#FF2BD6"/>
       </linearGradient>
-      <radialGradient id="gm" gradientUnits="userSpaceOnUse" cx="16" cy="10" r="82">
-        <stop offset="0" stop-color="#FF2BD6" stop-opacity="0.26"/><stop offset="1" stop-color="#FF2BD6" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="gc" gradientUnits="userSpaceOnUse" cx="94" cy="22" r="78">
-        <stop offset="0" stop-color="#00F0FF" stop-opacity="0.22"/><stop offset="1" stop-color="#00F0FF" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="gv" gradientUnits="userSpaceOnUse" cx="54" cy="114" r="86">
-        <stop offset="0" stop-color="#7B5CFF" stop-opacity="0.34"/><stop offset="1" stop-color="#7B5CFF" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="ringGrad" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="84" y2="84">
-        <stop offset="0" stop-color="#00F0FF"/><stop offset="0.5" stop-color="#7B5CFF"/><stop offset="1" stop-color="#FF2BD6"/>
-      </linearGradient>
-      <linearGradient id="p1" gradientUnits="userSpaceOnUse" x1="72" y1="39" x2="35" y2="50">
-        <stop offset="0" stop-color="#E6FFFF"/><stop offset="1" stop-color="#00E5FF"/>
-      </linearGradient>
-      <linearGradient id="p2" gradientUnits="userSpaceOnUse" x1="72" y1="39" x2="44" y2="72">
-        <stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#7B5CFF"/>
-      </linearGradient>
-      <symbol id="neon-icon" viewBox="0 0 108 108">
-        <rect width="108" height="108" fill="url(#bg)"/>
-        <rect width="108" height="108" fill="url(#gm)"/>
-        <rect width="108" height="108" fill="url(#gc)"/>
-        <rect width="108" height="108" fill="url(#gv)"/>
-        <path d="M0,86 H108 M0,94 H108 M0,104 H108" fill="none" stroke="#FF2BD6" stroke-opacity="0.22" stroke-width="0.8"/>
-        <path d="M54,82 L4,108 M54,82 L24,108 M54,82 L44,108 M54,82 L56,108 M54,82 L64,108 M54,82 L84,108 M54,82 L104,108" fill="none" stroke="#00F0FF" stroke-opacity="0.20" stroke-width="0.8"/>
-        <path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#00F0FF" stroke-opacity="0.20" stroke-width="10" stroke-linecap="round"/>
-        <g transform="translate(2.2,1.2)"><path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#FF2BD6" stroke-opacity="0.82" stroke-width="2.2" stroke-linecap="round"/></g>
-        <g transform="translate(-2.2,-1.2)"><path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#7B5CFF" stroke-opacity="0.82" stroke-width="2.2" stroke-linecap="round"/></g>
-        <path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="url(#ringGrad)" stroke-width="3.4" stroke-linecap="round"/>
-        <g transform="translate(2.4,1.2)"><path d="M72,39 L35,50 L50.5,55.5 L44,72 Z" fill="#FF2BD6" fill-opacity="0.82"/></g>
-        <g transform="translate(-2.4,-1.2)"><path d="M72,39 L35,50 L50.5,55.5 L44,72 Z" fill="#7B5CFF" fill-opacity="0.82"/></g>
-        <path d="M72,39 L35,50 L50.5,55.5 Z" fill="url(#p1)"/>
-        <path d="M72,39 L50.5,55.5 L44,72 Z" fill="url(#p2)"/>
+      <symbol id="neon-icon" viewBox="0 0 240 240">
+        <g transform="translate(120 120) scale(1.04) translate(-120 -120)">
+          <polygon points="120,25 198.18,62.65 217.49,147.25 163.39,215.10 76.61,215.10 22.51,147.25 41.82,62.65" fill="url(#neon)" stroke="url(#neon)" stroke-opacity=".22" stroke-width="14" stroke-linejoin="miter"/>
+          <polygon points="120,25 198.18,62.65 217.49,147.25 163.39,215.10 76.61,215.10 22.51,147.25 41.82,62.65" fill="url(#neon)"/>
+          <g transform="rotate(-6 120 125)" fill="#070A1E">
+            <g transform="translate(120 100)">
+              <g transform="scale(4.15)">
+                <g transform="translate(-12 -11.5)">
+                  <path d="M9.417 15.181l-.397 5.584c.568 0 .814-.244 1.109-.537l2.663-2.545 5.518 4.041c1.012.564 1.725.267 1.998-.931L23.93 3.821c.321-1.496-.541-2.081-1.557-1.527L.561 10.338c-1.474.564-1.459 1.46-.261 1.838l5.599 1.745L18.725 5.85c.618-.412 1.184-.186.717.226L9.417 15.181z"/>
+                </g>
+              </g>
+            </g>
+            <rect x="56" y="148" width="128" height="5.5"/>
+            <g transform="translate(63.35 160)">
+              <g transform="scale(0.17)">
+                <path d="M0 0 H24 L50 42 L76 0 H100 V120 H76 V46 L50 88 L24 46 V120 H0 Z"/>
+                <path d="M0 0 H100 V24 L34 96 H100 V120 H0 V96 L66 24 H0 Z" transform="translate(112 0)"/>
+              </g>
+            </g>
+            <g transform="translate(107.39 160) scale(0.204)">
+              <path fill-rule="evenodd" d="M18 0 H42 L60 18 V82 L42 100 H18 L0 82 V18 Z M24 20 H36 L40 24 V76 L36 80 H24 L20 76 V24 Z"/>
+              <g transform="translate(70 0)"><path d="M0 30 H16 L56 100 H40 Z"/><path d="M40 30 H56 L16 100 H0 Z"/></g>
+              <g transform="translate(136 0) scale(.83333)"><path d="M0 0 H84 V22 L44 120 H18 L58 22 H0 Z"/></g>
+              <g transform="translate(216 0) scale(.83333)"><path fill-rule="evenodd" d="M0 0 H48 L68 20 V46 L56 60 L68 74 V100 L48 120 H0 Z M26 22 H40 L46 28 V44 L40 50 H26 Z M26 70 H40 L46 76 V92 L40 98 H26 Z"/></g>
+              <g transform="translate(282.67 0) scale(.83333)"><path d="M0 0 H66 V23 H25 V48 H60 V71 H25 V97 H66 V120 H0 Z"/></g>
+            </g>
+          </g>
+        </g>
       </symbol>
     </defs>
   </svg>
 
   <div class="content">
     <div class="chips-top">
-      <span class="pill">v1.1.3</span>
+      <span class="pill">v1.1.4</span>
       <span class="top-meta">ANDROID · RUST CORE · KOTLIN / COMPOSE</span>
     </div>
     <div class="brandwrap"><div class="brand">TUNNELJET</div></div>
@@ -139,6 +141,13 @@
       <span class="chip"><i>&gt;</i>NO SETTINGS</span>
       <span class="chip"><i>&gt;</i>AUTO ROUTE</span>
       <span class="chip"><i>&gt;</i>OWN UPDATES</span>
+    </div>
+    <div class="sig">
+      <img src="../brand/personal/mark-emblem-neon.svg" alt="F1 · MZ-7">
+      <div>
+        <div class="t1">ARTUR0VI4 // JAMURAI</div>
+        <div class="t2">F1 · MZ-7 · since 0x7BE</div>
+      </div>
     </div>
     <div class="url"><b>github.com/</b>artur0vi4/tunneljet</div>
   </div>

@@ -14,6 +14,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.net.wifi.WifiManager
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -24,10 +25,12 @@ import kotlin.time.Duration.Companion.milliseconds
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
+import java.net.Socket
 
 class ProxyService : Service() {
 
     private var wakeLock: PowerManager.WakeLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
     private var statsJob: Job? = null
     private var restartJob: Job? = null
     private var lastNotificationContent: String = ""
@@ -71,6 +74,9 @@ class ProxyService : Service() {
         // Wakelock refresh interval (25 min, re-acquire before 30-min timeout)
         private const val WAKELOCK_TIMEOUT_MS = 30L * 60 * 1000
         private const val WAKELOCK_REFRESH_MS = 25L * 60 * 1000
+        // v1.1.4: watchdog - проверяем, что локальный порт прокси жив
+        private const val WATCHDOG_INTERVAL_MS = 30_000L
+        private const val WATCHDOG_FAIL_LIMIT = 2
 
         // Stats/notification update interval.
         // Battery fix (issue #271): опрос каждые 3с с постоянно меняющимся
@@ -195,6 +201,7 @@ class ProxyService : Service() {
         }
 
         acquireWakeLock()
+        acquireWifiLock()
         registerNetworkCallback()
         stopInProgress = false
         
@@ -257,6 +264,30 @@ class ProxyService : Service() {
                 while (isActive) {
                     delay(WAKELOCK_REFRESH_MS.milliseconds)
                     refreshWakeLock()
+                }
+            }
+            // v1.1.4: watchdog локального порта. Если после сна/смены сети
+            // нативный слушатель умер - два промаха подряд и авто-рестарт.
+            launch {
+                var failures = 0
+                while (isActive) {
+                    delay(WATCHDOG_INTERVAL_MS.milliseconds)
+                    if (!_isRunning.value || stopInProgress) {
+                        failures = 0
+                        continue
+                    }
+                    if (restartJob?.isActive == true) continue
+                    val alive = isPortListening(bindIp, port)
+                    if (alive) {
+                        failures = 0
+                    } else {
+                        failures++
+                        Log.w(TAG, "Watchdog: local port $port is not listening ($failures/$WATCHDOG_FAIL_LIMIT)")
+                        if (failures >= WATCHDOG_FAIL_LIMIT) {
+                            failures = 0
+                            restartProxy()
+                        }
+                    }
                 }
             }
 
@@ -367,6 +398,7 @@ class ProxyService : Service() {
 
             requestNativeStop("restart")
             releaseWakeLock()
+            releaseWifiLock()
             updateRunningState(false)
             delay(350.milliseconds)
 
@@ -420,6 +452,7 @@ class ProxyService : Service() {
             updateNotification(getString(R.string.notification_stopping), force = true)
             requestNativeStop("stop")
             releaseWakeLock()
+            releaseWifiLock()
             unregisterNetworkCallback()
             updateRunningState(false)
             // v1.0.4 (порт Flowseal #1529): флаг снимаем только после того, как
@@ -527,6 +560,54 @@ class ProxyService : Service() {
         wakeLock = null
     }
 
+    /**
+     * v1.1.4: WifiLock не даёт Wi-Fi радио уходить в power save, пока прокси
+     * работает в фоне (частая причина «засыпания» Telegram при выключенном экране).
+     */
+    @Suppress("DEPRECATION")
+    private fun acquireWifiLock() {
+        try {
+            val wm = applicationContext.getSystemService(WIFI_SERVICE) as? WifiManager ?: return
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+            } else {
+                WifiManager.WIFI_MODE_FULL_HIGH_PERF
+            }
+            val lock = wm.createWifiLock(mode, "Tunneljet::WifiLock").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+            wifiLock = lock
+            Log.d(TAG, "WifiLock acquired")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to acquire WifiLock", e)
+        }
+    }
+
+    private fun releaseWifiLock() {
+        try {
+            wifiLock?.let {
+                if (it.isHeld) {
+                    it.release()
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to release WifiLock", e)
+        }
+        wifiLock = null
+    }
+
+    private fun isPortListening(host: String, port: Int): Boolean {
+        return try {
+            Socket().use { socket ->
+                socket.connect(InetSocketAddress(host, port), 1500)
+                true
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private fun updateRunningState(isRunning: Boolean) {
         _isRunning.value = isRunning
         if (!isRunning) {
@@ -600,6 +681,7 @@ class ProxyService : Service() {
         statsJob?.cancel()
         statsJob = null
         releaseWakeLock()
+        releaseWifiLock()
         unregisterNetworkCallback()
         if (_isRunning.value) {
             updateRunningState(false)

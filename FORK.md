@@ -63,8 +63,8 @@
 - **Имя приложения:** `Telegram WS Proxy` → `Tunneljet` (`strings.xml` en/ru). Заголовок уведомления больше не захардкожен — берётся из ресурса `app_name` (`ProxyService.kt`).
 - **applicationId:** `com.amurcanov.tgwsproxy` → `app.tunneljet` — форк устанавливается параллельно с оригиналом как отдельное приложение. Java-пакет `com.amurcanov.tgwsproxy` и имя нативной библиотеки `libtgwsproxy.so` сознательно не менялись: JNA-загрузка и парсинг логов по тегу `TgWsProxy` остаются совместимыми с ядром.
 - **Тема и Gradle:** `Theme.TGWSPROXY` → `Theme.Tunneljet`; `rootProject.name` → `Tunneljet` (имя артефакта сборки).
-- **Иконки:** в v1.1.1 перерисованы в стиле Neon Cyberpunk — неоновое кольцо-портал (градиент циан → фиолетовый → маджента) с бумажным самолётиком и RGB-глитч-слоями: `ic_launcher_fg`, `ic_launcher_bg` (тёмный сине-фиолетовый фон с засветками и сеткой-полом), `ic_launcher_mono` (слой `<monochrome>` — themed icons Android 13+) и `ic_notification` (белый глиф). Старый синий набор v1.0.2 заменён.
-- **Ассеты:** `brand/` — `social-preview.png` (1280×640), `icon-512-squircle.png`, `icon-512-circle.png`, `preview-sheet.png`; исходники макетов и превью — `design/` (`social-preview.html`, `preview-sheet.html`, `icon-preview.html`, `icon-neon-preview.png`, `mockups/variant-b-neon.png`). Старый генератор `brand/tunneljet_brand.py` удалён — иконка теперь векторная в `app/src/main/res/drawable/ic_launcher_*`.
+- **Иконки:** в v1.1.4 — по единому правилу NeonLab, как у TeleGate: неоновый гептагон (градиент `#C9FBFF → #00F0FF → #7B5CFF → #FF2BD6`) + самолётик Telegram + чёрточка + `MZ 0x7BE` векторными путями (наклон −6°, прозрачный фон): `ic_launcher_fg`, `ic_launcher_bg` (прозрачный), `ic_launcher_mono` (слой `<monochrome>` — themed icons Android 13+; малая версия — гептагон + самолётик) и `ic_notification` (белый глиф). Исходники — `design/app-icon.svg`, `design/app-icon-small.svg`, превью `design/app-icon-preview.png`, PNG `brand/icon-512.png`. Старые синие знаки v1.0.2, кольцо-портал v1.1.1/v1.1.3 и спорный гептагон с «порталом» v1.1.2 заменены.
+- **Ассеты:** `brand/` — `social-preview.png` (1280×640, с F1 · MZ-7 + подписью `ARTUR0VI4 // JAMURAI` и иконкой), `icon-512.png` (512×512, прозрачный фон), `preview-sheet.png`, `personal/` (F1: SVG + `preview.png`); исходники и превью — `design/` (`app-icon.svg`, `app-icon-small.svg`, `app-icon-preview.html/.png`, `social-preview.html`, `preview-sheet.html`, `mockups/variant-b-neon.png`). Старый генератор `brand/tunneljet_brand.py` удалён — иконка теперь векторная в `app/src/main/res/drawable/ic_launcher_*`.
 
 **Файлы:** `app/build.gradle.kts`, `settings.gradle.kts`, `app/src/main/AndroidManifest.xml`, `app/src/main/res/**` (иконки, строки, тема), `app/src/main/java/com/amurcanov/tgwsproxy/ProxyService.kt`, `README.md`, `brand/**`.
 
@@ -72,8 +72,8 @@
 
 ## Версии
 
-- Rust-крейт `tgwsproxy`: `1.0.0` → `1.1.0` → `1.1.1` (v1.0.4) → `1.2.0` (v1.1.0) → **`1.2.1` (v1.1.1–v1.1.3)**
-- Приложение: `versionName` `1.2.3` → `1.2.3-fork.1` → `1.2.3-fork.2` (versionCode `124`) → `1.0.2` (versionCode `127`) → `1.0.3` (versionCode `128`) → `1.0.4` (versionCode `129`) → `1.0.5` (versionCode `130`) → `1.0.6` (versionCode `131`) → `1.1.0` (versionCode `132`) → `1.1.1` (versionCode `133`) → ~~`1.1.2` (134) — отозван~~ → **`1.1.3` (versionCode `135`)** — форк перешёл на собственную линию версий (без суффикса, чтобы вписываться в проверку обновлений); `applicationId` `com.amurcanov.tgwsproxy` → `app.tunneljet`
+- Rust-крейт `tgwsproxy`: `1.0.0` → `1.1.0` → `1.1.1` (v1.0.4) → `1.2.0` (v1.1.0) → `1.2.1` (v1.1.1–v1.1.3) → **`1.2.2` (v1.1.4)**
+- Приложение: `versionName` `1.2.3` → `1.2.3-fork.1` → `1.2.3-fork.2` (versionCode `124`) → `1.0.2` (versionCode `127`) → `1.0.3` (versionCode `128`) → `1.0.4` (versionCode `129`) → `1.0.5` (versionCode `130`) → `1.0.6` (versionCode `131`) → `1.1.0` (versionCode `132`) → `1.1.1` (versionCode `133`) → ~~`1.1.2` (134) — отозван~~ → ~~`1.1.3` (135) — заменён~~ → **`1.1.4` (versionCode `136`)** — форк перешёл на собственную линию версий (без суффикса, чтобы вписываться в проверку обновлений); `applicationId` `com.amurcanov.tgwsproxy` → `app.tunneljet`
 
 ## Сборка
 
@@ -254,3 +254,14 @@
 - `docs/DESIGN_SYSTEM.md` и `AGENTS.md` приведены в соответствие: иконка — своя (кольцо-портал), F1 — личное клеймо, три стиля в проект не тащим.
 - **Релиз v1.1.2 отозван и удалён** (вместе с тегом); актуальный релиз — **v1.1.3**, подпись тем же ключом `08fa9ecc…` (обновление поверх v1.1.1–v1.1.2 без удаления).
 - Релиз-ноуты — `docs/RU/Release-v1.1.3.md`.
+
+## v1.1.4 — иконка как у TeleGate, F1 в оформлении, фикс «засыпания» (versionCode 136)
+
+- **Иконка приложения — как у TeleGate** (лист G3 из NeonLab: гептагон + самолётик Telegram + чёрточка + `MZ 0x7BE`, наклон −6°): `design/app-icon.svg` (копия `NeonLab/program-icons/example-telegate.svg`), `design/app-icon-small.svg` (гептагон + самолётик для 16–32 px), Android-векторы `ic_launcher_fg` (градиент гептагона + самолётик + чёрточка + `MZ 0x7BE` векторными путями), `ic_launcher_bg` (прозрачный), `ic_launcher_mono`, `ic_notification`. Превью `design/app-icon-preview.png/.html`, PNG 512×512 с прозрачным фоном `brand/icon-512.png`. Старые `brand/icon-512-squircle.png`, `brand/icon-512-circle.png`, `design/icon-preview.html`, `design/icon-neon-preview.png` удалены.
+- **F1 · MZ-7 — в оформлении**: в шапке экрана и «О программе» (как раньше), плюс в обложке `brand/social-preview.png` (v1.1.4, иконка TeleGate-стиля, F1 + `ARTUR0VI4 // JAMURAI`), в `design/app-icon-preview.png`, в README/доках. `brand/preview-sheet.png` обновлён под новую иконку и v1.1.4.
+- **Фикс «Telegram засыпает»**:
+  - Rust `tgwsproxy 1.2.2`: у `RawWebSocket` появился `last_rx_ms` (обновляется любым кадром, включая PONG); bridge вниз опрашивает `recv_with_timeout(BRIDGE_DOWN_POLL=15s)` и рвёт мёртвый half-open upstream через `BRIDGE_UPSTREAM_DEAD_MS=75s` (раньше — до 120 с). Работает вместе с WS ping каждые 30 с.
+  - Kotlin `ProxyService`: watchdog локального порта каждые 30 с (`isPortListening`), после 2 промахов — авто-перезапуск ядра (`restartProxy()`); `WifiLock` (HIGH_PERF / LOW_LATENCY) вместе с `PARTIAL_WAKE_LOCK`, чтобы Wi-Fi не засыпало в фоне. Добавлены разрешения `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`.
+  - В README — совет разрешить Tunneljet «Без ограничений» в настройках батареи на агрессивных прошивках.
+- **Что проверил по обновлениям**: upstream `Flowseal/tg-ws-proxy` после `4a338a0`/`22e3bb1` (23.11–13.12.2026) новых фиксов не добавил (только README), `amurcanov/tg-ws-proxy-android` стоит на `540e588` — новых коммитов нет. Зависимости Gradle/Compose/AGP менять не стал (сборка на AGP 9.4.1 / Kotlin 2.2.10 / Gradle 9.6.0 рабочая).
+- Версии: приложение `1.1.4 (136)`, Rust `1.2.2`. Подпись тем же ключом `08fa9ecc…` (обновление поверх v1.1.1–v1.1.3). Релиз v1.1.3 удалён с GitHub (тег и релиз), релиз-ноуты — `docs/RU/Release-v1.1.4.md`.

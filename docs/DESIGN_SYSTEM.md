@@ -6,8 +6,8 @@
 Источники правды:
 - Android/Compose: `app/src/main/java/com/amurcanov/tgwsproxy/ui/Theme.kt` (`object Neon`, `NeonTypography`) + `ui/MainScreen.kt`.
 - Web/HTML-макеты и перенос в другие проекты: `design/neon-tokens.css`, `design/tokens.json`.
-- Референсы: `design/mockups/variant-b-neon.png`, `brand/social-preview.png`, `brand/icon-512-squircle.png`.
-- Иконка: `app/src/main/res/drawable/ic_launcher_{bg,fg,mono}.xml`, `ic_notification.xml`, превью `design/icon-neon-preview.png`.
+- Референсы: `design/mockups/variant-b-neon.png`, `brand/social-preview.png`, `design/app-icon-preview.png`, `brand/icon-512.png`.
+- Иконка: `app/src/main/res/drawable/ic_launcher_{bg,fg,mono}.xml`, `ic_notification.xml`, исходники `design/app-icon.svg` + `app-icon-small.svg`, превью `design/app-icon-preview.png`.
 
 ---
 
@@ -101,11 +101,11 @@
 
 ## 6. Иконка и бренд-марка
 
-- Основной знак Tunneljet: **неоновое кольцо-портал** (градиент cyan → violet → magenta; глитч-слои со сдвигом ±2.2) + **бумажный самолётик** (верхняя грань светлый циан, нижняя — cyan → violet; глитч-слои ±2.4). Фон — тёмный сине-фиолетовый с засветками и сеткой-полом.
-- Адаптивная иконка 108×108: safe zone — центральный круг Ø66; знак вписан в радиус ≤33.
-- Монохромный слой: белое кольцо + силуэт самолётика.
-- Знак не наклонять, не менять направление среза углов, не добавлять новые цвета.
-- **Личное клеймо автора — F1 · MZ-7** (`brand/personal/`, `mark-emblem-neon.svg`; Android-вектор `ic_f1_mz7.xml`): гептагон + `MZ` + чёрточка + `0x7BE`, наклон −6°. Ставится в шапке экрана (44dp) и в «О программе» рядом с подписью `ARTUR0VI4 // JAMURAI`. Устаревшие личные знаки (A4, J-клинок, искра, комбо-штамп) не используются. Иконка программы NeonLab (гептагон + `MZ 0x7BE`) к Tunneljet не применяется — у проекта своя иконка (кольцо-портал + самолётик).
+- Основной знак Tunneljet (v1.1.4) — **по единому правилу иконок NeonLab, как у TeleGate**: неоновый **гептагон** (граница вершин `120,25 … 41.82,62.65`; градиент `#C9FBFF → #00F0FF (.38) → #7B5CFF (.78) → #FF2BD6`) + **самолётик Telegram** (`#070A1E`) + **чёрточка** `rect x=56 y=148 width=128 height=5.5` + **`MZ 0x7BE`** векторными путями (без шрифтов), весь контент наклонён −6° вокруг `(120,125)`. Фон прозрачный, ореол — тот же градиент `stroke-width 14`, `stroke-opacity .22`.
+- Малая версия 16–32 px (`ic_launcher_mono`, `ic_notification`, `design/app-icon-small.svg`): гептагон + самолётик Telegram, без чёрточки и строки.
+- Адаптивная иконка 108×108: safe zone — центральный круг Ø66; знак вписан в радиус ≤33 (`ic_launcher_bg` прозрачный).
+- Исходники и превью: `design/app-icon.svg`, `design/app-icon-small.svg`, `design/app-icon-preview.html/.png`; PNG 512×512 — `brand/icon-512.png`.
+- **Личное клеймо автора — F1 · MZ-7** (`brand/personal/`, `mark-emblem-neon.svg`; Android-вектор `ic_f1_mz7.xml`): гептагон + `MZ` + чёрточка + `0x7BE`, наклон −6°. Ставится в шапке экрана (44dp), в «О программе» и в оформлении (обложка `brand/social-preview.png`, превью `design/app-icon-preview.png`) рядом с подписью `ARTUR0VI4 // JAMURAI`. Устаревшие личные знаки (A4, J-клинок, искра, комбо-штамп) не используются.
 
 ## 7. Чего не делаем (anti-patterns)
 

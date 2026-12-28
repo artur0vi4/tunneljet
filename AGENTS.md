@@ -11,9 +11,9 @@
 
 ## Бренд и личное клеймо
 
-- Личный логотип автора — **только F1 · MZ-7** (`brand/personal/`, канон NeonLab `BRAND.md`; Android-вектор `app/src/main/res/drawable/ic_f1_mz7.xml`). Ставится в шапке экрана и в «О программе» рядом с подписью `ARTUR0VI4 // JAMURAI`.
+- Личный логотип автора — **только F1 · MZ-7** (`brand/personal/`, канон NeonLab `BRAND.md`; Android-вектор `app/src/main/res/drawable/ic_f1_mz7.xml`). Ставится в шапке экрана, в «О программе» и в оформлении (обложка `brand/social-preview.png`, превью `design/app-icon-preview.png`) рядом с подписью `ARTUR0VI4 // JAMURAI`.
 - Устаревшие личные знаки (A4-печать, J-клинок, «искра»/сигил, комбо-штамп) не используются.
-- Иконка приложения Tunneljet — собственная неоновая: кольцо-портал + бумажный самолётик с глитч-слоями (`ic_launcher_bg/fg/mono`, `ic_notification`, `brand/icon-512-*.png`, `design/icon-neon-preview.png`). Правило иконок NeonLab (гептагон + MZ 0x7BE) к Tunneljet не применяем — по решению автора (v1.1.3 откатил v1.1.2).
+- Иконка приложения Tunneljet — **по правилу иконок NeonLab, как у TeleGate** (решение автора v1.1.4): гептагон (градиент `#C9FBFF → #00F0FF → #7B5CFF → #FF2BD6`) + самолётик Telegram + чёрточка + `MZ 0x7BE` векторными путями, наклон −6°, прозрачный фон; малая версия 16–32 px (`ic_launcher_mono`, `ic_notification`, `design/app-icon-small.svg`) — гептагон + самолётик без чёрточки и строки. Исходники: `design/app-icon.svg`, `design/app-icon-small.svg`, превью `design/app-icon-preview.png`, PNG 512 — `brand/icon-512.png`; Android — `ic_launcher_bg/fg/mono.xml`, `ic_notification.xml`. Иконку в стиле «кольцо-портал» (v1.1.1/v1.1.3) не возвращать.
 - Три стиля NeonLab (Агит-блок, Блок MZ → Знамя) — это концепты NeonLab, в Tunneljet не внедрены и в репозитории/README не публикуются; здесь только **Neon Cyberpunk**.
 
 ## Приложение
@@ -22,6 +22,7 @@
 - Фиксированные параметры: `127.0.0.1:1443`, пул 4, CF-proxy включён, авто-выбор DC (`ProxyController`).
 - Транспорт по умолчанию как в v1.0.6: `DISABLE_SECURE = true` (HTTP:80 до CF-доменов). Не включать TLS по умолчанию — это ломало подключение в мобильных сетях с DPI. TLS-режим — только опцией `SetDisableSecure(0)`.
 - После изменения Rust-кода пересобрать `.so` под `arm64-v8a` и `armeabi-v7a` и положить в `app/src/main/jniLibs/` (файлы отслеживаются в git).
+- Сон/фон (v1.1.4): `ProxyService` держит `PARTIAL_WAKE_LOCK` + `WifiLock`, раз в 30 с watchdog проверяет локальный порт (`isPortListening`) и после двух промахов перезапускает ядро. В Rust у `RawWebSocket` есть `last_rx_ms` (обновляется любым кадром, включая PONG); bridge опрашивает downstream каждые `BRIDGE_DOWN_POLL=15s` и рвёт мёртвый upstream через `BRIDGE_UPSTREAM_DEAD_MS=75s` (раньше — до 120 с).
 
 ## Сборка и подпись
 
