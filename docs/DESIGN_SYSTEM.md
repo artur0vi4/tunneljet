@@ -1,14 +1,13 @@
-# Tunneljet — Design System v1.1 (locked)
+# Tunneljet — Design System v1.0 (locked)
 
-**Стиль:** Neon Cyberpunk (01 из трёх официальных стилей NeonLab; вариант B из первого раунда).
-**Статус:** зафиксирован 20.12.2026 для v1.1.1; обновлён 28.12.2026 для v1.1.2 — интеграция бренд-канона NeonLab (F1 · MZ-7, единое правило иконок программ, три стиля). Всё новое в Tunneljet делаем по этим правилам, чтобы стиль оставался узнаваемым.
+**Стиль:** Neon Cyberpunk (вариант B из первого раунда).
+**Статус:** зафиксирован 20.12.2026 для v1.1.1. Всё новое в Tunneljet (и в других проектах, куда переносим систему) делаем по этим правилам, чтобы стиль оставался узнаваемым.
 
 Источники правды:
 - Android/Compose: `app/src/main/java/com/amurcanov/tgwsproxy/ui/Theme.kt` (`object Neon`, `NeonTypography`) + `ui/MainScreen.kt`.
-- Web/HTML-макеты и токены: `design/neon-tokens.css`, `design/tokens.json`.
-- Референсы: `design/mockups/three-styles/` (три официальных стиля), `brand/social-preview.png`, `brand/personal/preview.png`.
-- Личное клеймо автора: `brand/personal/` (канон — NeonLab `BRAND.md`), Android-вектор `app/src/main/res/drawable/ic_f1_mz7.xml`.
-- Иконка программы: `design/app-icon.svg` (+ `design/app-icon-small.svg`), `app/src/main/res/drawable/ic_launcher_{bg,fg,mono}.xml`, `ic_notification.xml`, `brand/icon-512.png`, превью `design/app-icon-preview.png`.
+- Web/HTML-макеты и перенос в другие проекты: `design/neon-tokens.css`, `design/tokens.json`.
+- Референсы: `design/mockups/variant-b-neon.png`, `brand/social-preview.png`, `brand/icon-512-squircle.png`.
+- Иконка: `app/src/main/res/drawable/ic_launcher_{bg,fg,mono}.xml`, `ic_notification.xml`, превью `design/icon-neon-preview.png`.
 
 ---
 
@@ -76,7 +75,7 @@
 ## 4. Компоненты
 
 ### Экран (единственный в приложении)
-1. Верхняя строка: глитч-логотип `TUNNELJET` слева; справа — личное клеймо **F1 · MZ-7** (`ic_f1_mz7`, 44dp) и под ним ромб-индикатор (квадрат 8dp, повёрнутый на 45°, cyan) + `v<version>` (textDim).
+1. Верхняя строка: глитч-логотип `TUNNELJET` слева; справа — ромб-индикатор (квадрат 8dp, повёрнутый на 45°, cyan) + `v<version>` (textDim).
 2. Терминальная панель (занимает всё свободное место):
    - шапка 38dp: слева `root@tunneljet:~#`, справа `127.0.0.1:1443`; фон — горизонтальный градиент cyan 10% → magenta 6%; снизу линия cyan 22%;
    - тело: команда `$ ./tunneljet --status`, крупный статус, строка `> <детали>` с мигающим курсором (10×18dp, cyan, мигание 560ms reverse), градиентный разделитель, hint.
@@ -100,27 +99,13 @@
 - **Правило анимации:** фон и панель не анимируются (батарея/спокойствие). Единственная постоянная анимация — мигающий курсор. Переходы состояний, если добавляются, — 200–300ms; крупные тряски/глитч-анимации по всему экрану не использовать.
 - Свечения — только на акцентах (иконка, засветки фона, глитч-слои). Не размывать текст.
 
-## 6. Бренд: F1 · MZ-7, стили и иконка программы
+## 6. Иконка и бренд-марка
 
-**Три официальных стиля NeonLab** (канон — NeonLab `STYLES.md`):
-1. **01 · Neon Cyberpunk** — базовый/по умолчанию; именно он реализован в приложении (тёмный неон, глитч, CTA-градиент magenta→violet, cyan-обводка).
-2. **02 · Агит-блок** — кремовая бумага `#E7D9BD`, чёрный `#151010`, красный `#C4121F`, латунь `#E3B24B`, cyan `#00F0FF`.
-3. **03 · Блок MZ → Знамя** — красное знамя `#C4121F` / `#7E0D15` / `#5E0A10`, кремовый `#EFE3C8`, латунь `#E3B24B`, cyan `#00F0FF`.
-
-Сводный лист: `design/mockups/three-styles/compare.png` (+ экраны `neon-screen.png`, `agit-screen.png`, `banner-screen.png`). Другие стили не выдумывать.
-
-**Личное клеймо автора — только F1 · MZ-7** (`brand/personal/`, утверждённый лист `brand/personal/preview.png`):
-- гептагон (7 углов, вершина вверх), внутри геометрические `MZ`, чёрточка между строками, код `0x7BE` (1982₁₀), наклон содержимого −6°;
-- для тёмного UI — `brand/personal/mark-emblem-neon.svg` (без шрифтов, `0x7BE` векторными путями) или компактные `icon-neon.svg` / `icon-dark.svg` (12–48 px, без кода) / `icon-ussr.svg`;
-- ставится в оформлении: шапка экрана (справа, 44dp, `ic_f1_mz7`), «О программе» (эмблема + подпись `ARTUR0VI4 // JAMURAI`), README, обложки, social preview. **Рядом всегда подпись `ARTUR0VI4 // JAMURAI`**;
-- устаревшие знаки (A4-печать, J-клинок, «искра»/сигил, комбо-штамп, старое кольцо-портал с глитч-иконкой) **не использовать**.
-
-**Иконка программы — единое правило NeonLab** (`design/app-icon.svg` → Android-векторы):
-- **гептагон** (вершина вверх) с градиентом Neon Cyberpunk `#C9FBFF → #00F0FF (.38) → #7B5CFF (.78) → #FF2BD6`;
-- внутри **иконка-ассоциация программы**: для Tunneljet — туннель-портал + бумажный самолётик, цвет контента `#070A1E`;
-- **чёрточка** `rect x=56 y=148 width=128 height=5.5` (в системе 240×240), **`MZ 0x7BE`** векторными путями (без `<text>`), весь контент под наклоном −6°;
-- фон прозрачный (сама иконка — гептагон); safe zone adaptive-слоя — круг Ø66dp (вписываем в радиус ≤33dp);
-- **малая версия 16–32 px** (уведомления, themed icon): гептагон + ассоциация, **без чёрточки и строки** (`design/app-icon-small.svg`, `ic_launcher_mono`, `ic_notification`).
+- Основной знак Tunneljet: **неоновое кольцо-портал** (градиент cyan → violet → magenta; глитч-слои со сдвигом ±2.2) + **бумажный самолётик** (верхняя грань светлый циан, нижняя — cyan → violet; глитч-слои ±2.4). Фон — тёмный сине-фиолетовый с засветками и сеткой-полом.
+- Адаптивная иконка 108×108: safe zone — центральный круг Ø66; знак вписан в радиус ≤33.
+- Монохромный слой: белое кольцо + силуэт самолётика.
+- Знак не наклонять, не менять направление среза углов, не добавлять новые цвета.
+- **Личное клеймо автора — F1 · MZ-7** (`brand/personal/`, `mark-emblem-neon.svg`; Android-вектор `ic_f1_mz7.xml`): гептагон + `MZ` + чёрточка + `0x7BE`, наклон −6°. Ставится в шапке экрана (44dp) и в «О программе» рядом с подписью `ARTUR0VI4 // JAMURAI`. Устаревшие личные знаки (A4, J-клинок, искра, комбо-штамп) не используются. Иконка программы NeonLab (гептагон + `MZ 0x7BE`) к Tunneljet не применяется — у проекта своя иконка (кольцо-портал + самолётик).
 
 ## 7. Чего не делаем (anti-patterns)
 
@@ -134,5 +119,4 @@
 ## 8. Сопровождение дизайн-системы
 
 - Токены для веба/макетов: `design/neon-tokens.css` и `design/tokens.json`; для Android/Compose: `object Neon` + `NeonTypography` в `Theme.kt`.
-- Ассеты бренда: `brand/personal/` (F1), `design/app-icon.svg` + `design/app-icon-small.svg` (иконка), `brand/icon-512.png`, `design/app-icon-preview.png`, `brand/social-preview.png`, `brand/preview-sheet.png`.
-- При изменении токенов или бренда обновлять этот файл, `design/tokens.json`, `design/neon-tokens.css`, `Theme.kt`, `AGENTS.md` и макеты в `design/mockups/`.
+- При изменении токенов обновить этот файл, `design/tokens.json`, `design/neon-tokens.css` и `Theme.kt`, затем макеты в `design/mockups/`.

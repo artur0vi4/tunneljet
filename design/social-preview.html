@@ -5,13 +5,17 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1280px; height: 640px; overflow: hidden; background: #050510; }
-  body { position: relative; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; color: #E6F7FF; }
+  body {
+    position: relative;
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    color: #E6F7FF;
+  }
   .bg {
     position: absolute; inset: 0;
     background:
       radial-gradient(ellipse at 8% 0%, rgba(255,43,214,0.24), transparent 44%),
       radial-gradient(ellipse at 96% 16%, rgba(0,240,255,0.20), transparent 46%),
-      radial-gradient(ellipse at 62% 116%, rgba(123,92,255,0.40), transparent 56%),
+      radial-gradient(ellipse at 62% 112%, rgba(123,92,255,0.40), transparent 56%),
       linear-gradient(135deg, #050510 0%, #080A1F 52%, #04040C 100%);
   }
   .floor {
@@ -24,77 +28,124 @@
     transform-origin: top center;
     mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 6%, transparent 86%);
     -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9) 6%, transparent 86%);
-    opacity: 0.5;
+    opacity: 0.55;
   }
-  .scan { position: absolute; inset: 0; pointer-events: none; z-index: 8;
-    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.14) 0 1px, transparent 1px 4px); }
-  .content { position: relative; z-index: 4; width: 100%; height: 100%; padding: 54px 0 0 72px; }
+  .scan {
+    position: absolute; inset: 0; pointer-events: none; z-index: 8;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.14) 0 1px, transparent 1px 4px);
+  }
+  .content { position: relative; z-index: 4; width: 100%; height: 100%; padding: 64px 0 0 76px; }
   .chips-top { display: flex; align-items: center; gap: 14px; }
-  .pill { font-size: 15px; font-weight: 700; letter-spacing: 2px; color: #FFB3F2;
-    border: 1px solid rgba(255,43,214,0.75); padding: 6px 13px; background: rgba(26,8,34,0.6); }
-  .top-meta { font-size: 15px; letter-spacing: 2.2px; color: #8CA0E8; font-weight: 700; }
-  .brandwrap { position: relative; margin-top: 22px; width: fit-content; }
+  .pill {
+    font-size: 16px; font-weight: 700; letter-spacing: 2px; color: #FFB3F2;
+    border: 1px solid rgba(255,43,214,0.75); padding: 7px 14px; background: rgba(26,8,34,0.6);
+  }
+  .top-meta { font-size: 16px; letter-spacing: 2.4px; color: #8CA0E8; font-weight: 700; }
+  .brandwrap { position: relative; margin-top: 28px; width: fit-content; }
   .brand {
     font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
-    font-size: 96px; font-weight: 900; letter-spacing: 6px; line-height: 1; color: #00F0FF;
-    text-shadow: 4px 0 rgba(255,43,214,0.85), -4px 0 rgba(123,92,255,0.85), 0 0 38px rgba(0,240,255,0.55);
+    font-size: 108px; font-weight: 900; letter-spacing: 7px; line-height: 1; color: #00F0FF;
+    text-shadow: 4px 0 rgba(255,43,214,0.85), -4px 0 rgba(123,92,255,0.85), 0 0 42px rgba(0,240,255,0.55);
   }
-  .brand::after { content: "TUNNELJET"; position: absolute; left: 9px; top: 5px; width: 100%;
-    color: rgba(255,43,214,0.42); clip-path: inset(46% 0 34% 0); pointer-events: none; }
-  .tagline { margin-top: 18px; font-family: "Segoe UI", "Arial", sans-serif; font-size: 27px; font-weight: 700; letter-spacing: 0.3px; color: #E6F7FF; }
-  .sub { margin-top: 9px; font-size: 17px; letter-spacing: 0.9px; color: #9FB0F0; }
+  .brand::after {
+    content: "TUNNELJET"; position: absolute; left: 10px; top: 6px; width: 100%;
+    color: rgba(255,43,214,0.42); clip-path: inset(46% 0 34% 0); pointer-events: none;
+  }
+  .tagline { margin-top: 24px; font-family: "Segoe UI", "Arial", sans-serif; font-size: 30px; font-weight: 700; letter-spacing: 0.4px; color: #E6F7FF; }
+  .sub { margin-top: 12px; font-size: 19px; letter-spacing: 1px; color: #9FB0F0; }
   .sub b { color: #00F0FF; font-weight: 700; }
-  .chips { display: flex; gap: 10px; margin-top: 22px; }
-  .chip { font-size: 12.5px; letter-spacing: 1.6px; font-weight: 700; color: #C9FBFF;
-    border: 1px solid rgba(0,240,255,0.38); padding: 7px 11px; background: rgba(8,12,32,0.62); }
+  .chips { display: flex; gap: 12px; margin-top: 30px; }
+  .chip { font-size: 14px; letter-spacing: 1.8px; font-weight: 700; color: #C9FBFF; border: 1px solid rgba(0,240,255,0.38); padding: 8px 13px; background: rgba(8,12,32,0.62); }
   .chip i { color: #FF2BD6; font-style: normal; margin-right: 6px; }
-  .sig { position: absolute; left: 72px; bottom: 38px; display: flex; align-items: center; gap: 12px; }
-  .sig img { width: 58px; height: 58px; display: block; }
-  .sig .t1 { font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif; font-size: 15px; letter-spacing: 1.6px; color: #00F0FF; }
-  .sig .t2 { margin-top: 4px; font-size: 12px; letter-spacing: 1.4px; color: #8CA0E8; font-weight: 700; }
-  .phone-glow { position: absolute; right: 88px; top: 30px; width: 320px; height: 590px;
-    background: radial-gradient(ellipse at center, rgba(0,240,255,0.22), rgba(255,43,214,0.14) 48%, transparent 72%); filter: blur(16px); }
-  .phone { position: absolute; right: 122px; top: 30px; width: 245px; height: 547px; border-radius: 33px; overflow: hidden;
-    border: 1px solid rgba(0,240,255,0.60);
-    box-shadow: 0 26px 70px rgba(0,0,0,0.72), 0 0 36px rgba(0,240,255,0.16), 0 0 70px rgba(255,43,214,0.10); }
-  .phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .appicon { position: absolute; right: 392px; top: 206px; width: 148px; height: 148px; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.55)) drop-shadow(0 0 24px rgba(0,240,255,0.20)); }
-  .appicon img { width: 100%; height: 100%; display: block; }
-  .appicon-label { position: absolute; right: 392px; top: 360px; width: 148px; text-align: center; font-size: 10.5px; letter-spacing: 1.3px; color: #9FB0F0; font-weight: 700; }
-  .url { position: absolute; right: 122px; bottom: 22px; width: 245px; text-align: center; font-size: 11.5px; letter-spacing: 1.3px; color: #8CA0E8; font-weight: 700; }
-  .url b { color: #00F0FF; }
+  .url { position: absolute; left: 76px; bottom: 44px; font-size: 18px; letter-spacing: 2px; color: #8CA0E8; font-weight: 700; }
+  .url b { color: #00F0FF; font-weight: 700; }
+  .icon-glow {
+    position: absolute; right: 76px; top: 64px; width: 430px; height: 430px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,240,255,0.20), rgba(255,43,214,0.12) 44%, transparent 70%);
+    filter: blur(8px);
+  }
+  .icon {
+    position: absolute; right: 118px; top: 102px; width: 340px; height: 340px; border-radius: 80px; overflow: hidden;
+    box-shadow: 0 32px 90px rgba(0,0,0,0.7), 0 0 0 1px rgba(0,240,255,0.16), 0 0 70px rgba(0,240,255,0.14), 0 0 120px rgba(255,43,214,0.10);
+  }
+  .icon svg { display: block; width: 100%; height: 100%; }
+  .status {
+    position: absolute; right: 145px; top: 486px; width: 286px; text-align: center;
+    font-size: 16px; letter-spacing: 2px; color: #C9FBFF; font-weight: 700; white-space: nowrap;
+  }
+  .status b { color: #00F0FF; }
+  .status .cur { display: inline-block; width: 9px; height: 15px; background: #00F0FF; margin-left: 6px; vertical-align: -2px; box-shadow: 0 0 10px rgba(0,240,255,0.8); }
+  .bar { position: absolute; height: 2px; z-index: 2; }
 </style>
 </head>
 <body>
   <div class="bg"></div>
   <div class="floor"></div>
+  <div class="bar" style="top: 132px; left: 620px; width: 180px; background: rgba(0,240,255,0.28);"></div>
+  <div class="bar" style="top: 360px; left: 60px; width: 150px; background: rgba(255,43,214,0.22);"></div>
+
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#050510"/><stop offset="0.5" stop-color="#0A0722"/><stop offset="1" stop-color="#04040C"/>
+      </linearGradient>
+      <radialGradient id="gm" gradientUnits="userSpaceOnUse" cx="16" cy="10" r="82">
+        <stop offset="0" stop-color="#FF2BD6" stop-opacity="0.26"/><stop offset="1" stop-color="#FF2BD6" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="gc" gradientUnits="userSpaceOnUse" cx="94" cy="22" r="78">
+        <stop offset="0" stop-color="#00F0FF" stop-opacity="0.22"/><stop offset="1" stop-color="#00F0FF" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="gv" gradientUnits="userSpaceOnUse" cx="54" cy="114" r="86">
+        <stop offset="0" stop-color="#7B5CFF" stop-opacity="0.34"/><stop offset="1" stop-color="#7B5CFF" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ringGrad" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="84" y2="84">
+        <stop offset="0" stop-color="#00F0FF"/><stop offset="0.5" stop-color="#7B5CFF"/><stop offset="1" stop-color="#FF2BD6"/>
+      </linearGradient>
+      <linearGradient id="p1" gradientUnits="userSpaceOnUse" x1="72" y1="39" x2="35" y2="50">
+        <stop offset="0" stop-color="#E6FFFF"/><stop offset="1" stop-color="#00E5FF"/>
+      </linearGradient>
+      <linearGradient id="p2" gradientUnits="userSpaceOnUse" x1="72" y1="39" x2="44" y2="72">
+        <stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#7B5CFF"/>
+      </linearGradient>
+      <symbol id="neon-icon" viewBox="0 0 108 108">
+        <rect width="108" height="108" fill="url(#bg)"/>
+        <rect width="108" height="108" fill="url(#gm)"/>
+        <rect width="108" height="108" fill="url(#gc)"/>
+        <rect width="108" height="108" fill="url(#gv)"/>
+        <path d="M0,86 H108 M0,94 H108 M0,104 H108" fill="none" stroke="#FF2BD6" stroke-opacity="0.22" stroke-width="0.8"/>
+        <path d="M54,82 L4,108 M54,82 L24,108 M54,82 L44,108 M54,82 L56,108 M54,82 L64,108 M54,82 L84,108 M54,82 L104,108" fill="none" stroke="#00F0FF" stroke-opacity="0.20" stroke-width="0.8"/>
+        <path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#00F0FF" stroke-opacity="0.20" stroke-width="10" stroke-linecap="round"/>
+        <g transform="translate(2.2,1.2)"><path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#FF2BD6" stroke-opacity="0.82" stroke-width="2.2" stroke-linecap="round"/></g>
+        <g transform="translate(-2.2,-1.2)"><path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#7B5CFF" stroke-opacity="0.82" stroke-width="2.2" stroke-linecap="round"/></g>
+        <path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="url(#ringGrad)" stroke-width="3.4" stroke-linecap="round"/>
+        <g transform="translate(2.4,1.2)"><path d="M72,39 L35,50 L50.5,55.5 L44,72 Z" fill="#FF2BD6" fill-opacity="0.82"/></g>
+        <g transform="translate(-2.4,-1.2)"><path d="M72,39 L35,50 L50.5,55.5 L44,72 Z" fill="#7B5CFF" fill-opacity="0.82"/></g>
+        <path d="M72,39 L35,50 L50.5,55.5 Z" fill="url(#p1)"/>
+        <path d="M72,39 L50.5,55.5 L44,72 Z" fill="url(#p2)"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <div class="content">
     <div class="chips-top">
-      <span class="pill">v1.1.2</span>
+      <span class="pill">v1.1.3</span>
       <span class="top-meta">ANDROID · RUST CORE · KOTLIN / COMPOSE</span>
     </div>
     <div class="brandwrap"><div class="brand">TUNNELJET</div></div>
     <div class="tagline">Локальный MTProto-прокси для Telegram</div>
     <div class="sub">Один экран. Две кнопки. <b>Никаких настроек.</b></div>
     <div class="chips">
-      <span class="chip"><i>&gt;</i>NEON CYBERPUNK</span>
+      <span class="chip"><i>&gt;</i>NEON UI</span>
       <span class="chip"><i>&gt;</i>NO SETTINGS</span>
       <span class="chip"><i>&gt;</i>AUTO ROUTE</span>
       <span class="chip"><i>&gt;</i>OWN UPDATES</span>
     </div>
-    <div class="sig">
-      <img src="../brand/personal/mark-emblem-neon.svg" alt="F1 · MZ-7">
-      <div>
-        <div class="t1">ARTUR0VI4 // JAMURAI</div>
-        <div class="t2">F1 · MZ-7 · since 0x7BE</div>
-      </div>
-    </div>
+    <div class="url"><b>github.com/</b>artur0vi4/tunneljet</div>
   </div>
-  <div class="phone-glow"></div>
-  <div class="appicon"><img src="app-icon.svg" alt="Tunneljet icon"></div>
-  <div class="appicon-label">TUNNELJET ICON</div>
-  <div class="phone"><img src="mockups/three-styles/neon-screen.png" alt="Tunneljet UI"></div>
-  <div class="url"><b>github.com/</b>artur0vi4/tunneljet</div>
+
+  <div class="icon-glow"></div>
+  <div class="icon"><svg><use href="#neon-icon"/></svg></div>
+  <div class="status">&gt; <b>ONLINE</b> · 127.0.0.1:1443<span class="cur"></span></div>
   <div class="scan"></div>
 </body>
 </html>

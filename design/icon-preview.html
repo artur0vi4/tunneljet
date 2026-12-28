@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 600px; height: 760px; overflow: hidden; background: #08080F; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 36px; font-family: Consolas, monospace; }
+  .icon { overflow: hidden; }
+  .big { width: 440px; height: 440px; border-radius: 104px; box-shadow: 0 24px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(0,240,255,0.12); }
+  .row { display: flex; gap: 28px; align-items: center; justify-content: center; margin-top: 34px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #8CA0E8; font-size: 12px; letter-spacing: 1.4px; }
+  .sq96 { width: 96px; height: 96px; border-radius: 23px; }
+  .circ96 { width: 96px; height: 96px; border-radius: 50%; }
+  .sq64 { width: 64px; height: 64px; border-radius: 15px; }
+  .circ64 { width: 64px; height: 64px; border-radius: 50%; }
+  svg { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#050510"/><stop offset="0.5" stop-color="#0A0722"/><stop offset="1" stop-color="#04040C"/>
+      </linearGradient>
+      <radialGradient id="gm" gradientUnits="userSpaceOnUse" cx="16" cy="10" r="82">
+        <stop offset="0" stop-color="#FF2BD6" stop-opacity="0.24"/><stop offset="1" stop-color="#FF2BD6" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="gc" gradientUnits="userSpaceOnUse" cx="94" cy="22" r="78">
+        <stop offset="0" stop-color="#00F0FF" stop-opacity="0.20"/><stop offset="1" stop-color="#00F0FF" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="gv" gradientUnits="userSpaceOnUse" cx="54" cy="114" r="86">
+        <stop offset="0" stop-color="#7B5CFF" stop-opacity="0.30"/><stop offset="1" stop-color="#7B5CFF" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ringGrad" gradientUnits="userSpaceOnUse" x1="24" y1="24" x2="84" y2="84">
+        <stop offset="0" stop-color="#00F0FF"/><stop offset="0.5" stop-color="#7B5CFF"/><stop offset="1" stop-color="#FF2BD6"/>
+      </linearGradient>
+      <linearGradient id="p1" gradientUnits="userSpaceOnUse" x1="72" y1="39" x2="35" y2="50">
+        <stop offset="0" stop-color="#E6FFFF"/><stop offset="1" stop-color="#00E5FF"/>
+      </linearGradient>
+      <linearGradient id="p2" gradientUnits="userSpaceOnUse" x1="72" y1="39" x2="44" y2="72">
+        <stop offset="0" stop-color="#00F0FF"/><stop offset="1" stop-color="#7B5CFF"/>
+      </linearGradient>
+    </defs>
+    <symbol id="neon-icon" viewBox="0 0 108 108">
+      <rect x="0" y="0" width="108" height="108" fill="url(#bg)"/>
+      <rect x="0" y="0" width="108" height="108" fill="url(#gm)"/>
+      <rect x="0" y="0" width="108" height="108" fill="url(#gc)"/>
+      <rect x="0" y="0" width="108" height="108" fill="url(#gv)"/>
+      <path d="M0,86 H108 M0,94 H108 M0,104 H108" fill="none" stroke="#FF2BD6" stroke-opacity="0.20" stroke-width="0.8"/>
+      <path d="M54,82 L4,108 M54,82 L24,108 M54,82 L44,108 M54,82 L56,108 M54,82 L64,108 M54,82 L84,108 M54,82 L104,108" fill="none" stroke="#00F0FF" stroke-opacity="0.18" stroke-width="0.8"/>
+      <path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#00F0FF" stroke-opacity="0.20" stroke-width="10" stroke-linecap="round"/>
+      <g transform="translate(2.2,1.2)"><path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#FF2BD6" stroke-opacity="0.80" stroke-width="2.2" stroke-linecap="round"/></g>
+      <g transform="translate(-2.2,-1.2)"><path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="#7B5CFF" stroke-opacity="0.80" stroke-width="2.2" stroke-linecap="round"/></g>
+      <path d="M82,54 A28,28 0 1,1 26,54 A28,28 0 1,1 82,54" fill="none" stroke="url(#ringGrad)" stroke-width="3.4" stroke-linecap="round"/>
+      <g transform="translate(2.4,1.2)"><path d="M72,39 L35,50 L50.5,55.5 L44,72 Z" fill="#FF2BD6" fill-opacity="0.80"/></g>
+      <g transform="translate(-2.4,-1.2)"><path d="M72,39 L35,50 L50.5,55.5 L44,72 Z" fill="#7B5CFF" fill-opacity="0.80"/></g>
+      <path d="M72,39 L35,50 L50.5,55.5 Z" fill="url(#p1)"/>
+      <path d="M72,39 L50.5,55.5 L44,72 Z" fill="url(#p2)"/>
+    </symbol>
+  </svg>
+
+  <div class="icon big"><svg><use href="#neon-icon"/></svg></div>
+  <div class="row">
+    <div class="cell"><div class="icon sq96"><svg><use href="#neon-icon"/></svg></div>SQUIRCLE 96</div>
+    <div class="cell"><div class="icon circ96"><svg><use href="#neon-icon"/></svg></div>CIRCLE 96</div>
+    <div class="cell"><div class="icon sq64"><svg><use href="#neon-icon"/></svg></div>64</div>
+    <div class="cell"><div class="icon circ64"><svg><use href="#neon-icon"/></svg></div>64</div>
+  </div>
+</body>
+</html>

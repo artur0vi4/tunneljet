@@ -4,34 +4,14 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Малая версия иконки программы (16–32 px): гептагон + ассоциация, без чёрточки и строки -->
     <group
-        android:translateX="0.96"
-        android:translateY="0.96"
-        android:scaleX="0.092"
-        android:scaleY="0.092">
-        <group
-            android:pivotX="120"
-            android:pivotY="120"
-            android:scaleX="1.04"
-            android:scaleY="1.04">
-            <path
-                android:pathData="M120,25 L198.18,62.65 L217.49,147.25 L163.39,215.10 L76.61,215.10 L22.51,147.25 L41.82,62.65 Z"
-                android:fillColor="#00000000"
-                android:strokeColor="#FFFFFFFF"
-                android:strokeWidth="20"
-                android:strokeLineJoin="miter"/>
-            <group
-                android:pivotX="120"
-                android:pivotY="125"
-                android:rotation="-6">
-                <path
-                    android:fillColor="#FFFFFFFF"
-                    android:pathData="M119,88 A31,31 0 1,1 57,88 A31,31 0 1,1 119,88 Z M107,88 A19,19 0 1,0 69,88 A19,19 0 1,0 107,88 Z"/>
-                <path
-                    android:fillColor="#FFFFFFFF"
-                    android:pathData="M184,44 L101,76 L134,86 L122,126 Z"/>
-            </group>
-        </group>
+        android:scaleX="0.222222"
+        android:scaleY="0.222222">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M84,54 A30,30 0 1,0 24,54 A30,30 0 1,0 84,54 Z M79.6,54 A25.6,25.6 0 1,1 28.4,54 A25.6,25.6 0 1,1 79.6,54 Z"/>
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M72,39 L35,50 L50.5,55.5 L44,72 Z"/>
     </group>
 </vector>
